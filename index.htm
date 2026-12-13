@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聲旁街機大挑戰 — 夸、闌、交、付、舍、丁</title>
+  <!-- 引入 Noto Sans CJK TC (Noto Sans TC) 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d0f22;
+      --bg-panel: #181c3a;
+      --bg-card: #232952;
+      --neon-yellow: #ffe600;
+      --neon-cyan: #00f5d4;
+      --neon-pink: #ff2a85;
+      --neon-green: #00e676;
+      --neon-orange: #ff9100;
+      --text-light: #f8f9fa;
+      --text-muted: #b8c1ec;
+      --border-thick: 3px solid var(--neon-cyan);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 10%, #262c5e 0%, #0d0f22 75%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 4px);
+      font-family: 'Noto Sans CJK TC', 'Noto Sans TC', 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      color: var(--text-light);
+    }
+
+    /* 全螢幕街機外框 */
+    .arcade-cabinet {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border: 4px solid var(--neon-yellow);
+    }
+
+    /* 頂部狀態列 */
+    .arcade-header {
+      height: 58px;
+      flex-shrink: 0;
+      background: #10132b;
+      border-bottom: 3px solid var(--neon-pink);
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .game-title {
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      font-weight: 900;
+      color: var(--neon-yellow);
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0px var(--neon-pink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .nav-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .arcade-btn {
+      font-family: inherit;
+      font-size: clamp(0.9rem, 1.4vw, 1.15rem);
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--neon-cyan);
+      background: var(--bg-card);
+      color: var(--text-light);
+      cursor: pointer;
+      box-shadow: 0 3px 0 #086b5e;
+      transition: transform 0.1s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .arcade-btn:hover {
+      background: #2e376d;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0px 0 #086b5e;
+    }
+
+    .arcade-btn.active-phase {
+      background: var(--neon-yellow);
+      color: #0d0f22;
+      border-color: #ffffff;
+      box-shadow: 0 3px 0 #b29f00;
+    }
+
+    .arcade-btn.btn-pink {
+      background: var(--neon-pink);
+      border-color: #ff85b3;
+      box-shadow: 0 4px 0 #9e0b46;
+      color: #fff;
+    }
+
+    .arcade-btn.btn-green {
+      background: var(--neon-green);
+      border-color: #a7ffeb;
+      box-shadow: 0 4px 0 #008240;
+      color: #062916;
+    }
+
+    .arcade-btn.btn-orange {
+      background: var(--neon-orange);
+      border-color: #ffd180;
+      box-shadow: 0 4px 0 #995700;
+      color: #1f1100;
+    }
+
+    /* 畫面切換容器（無捲動單頁設計） */
+    .screen {
+      display: none;
+      flex: 1;
+      height: calc(100vh - 66px);
+      padding: 14px 24px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* 關卡頂部進度列 */
+    .phase-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #10132b;
+      padding: 8px 18px;
+      border-radius: 10px;
+      border: 2px solid #353e78;
+      font-size: clamp(1rem, 1.6vw, 1.3rem);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .badge-yellow {
+      color: var(--neon-yellow);
+    }
+
+    .badge-cyan {
+      color: var(--neon-cyan);
+    }
+
+    .instruction-banner {
+      text-align: center;
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .instruction-banner h2 {
+      font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+      color: var(--neon-cyan);
+      margin: 0 0 4px 0;
+    }
+
+    .instruction-banner p {
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* 首頁：6 個聲旁家族橫排（1 列 6 格） */
+    .radical-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      flex: 1;
+      align-items: stretch;
+      margin: 8px 0;
+    }
+
+    .radical-card {
+      background: var(--bg-card);
+      border: 3px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 5px 0 rgba(0, 245, 212, 0.25);
+    }
+
+    .radical-char {
+      font-size: clamp(2.6rem, 4.5vw, 4rem);
+      font-weight: 900;
+      color: var(--neon-yellow);
+      line-height: 1.1;
+    }
+
+    .radical-family-list {
+      font-size: clamp(1rem, 1.4vw, 1.25rem);
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 8px;
+      border-radius: 8px;
+      width: 100%;
+      letter-spacing: 2px;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    /* 首頁：4 個關卡按鈕單行排列（1 列 4 格） */
+    .phase-launch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    .phase-launch-btn {
+      padding: 14px 12px;
+      font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+      border-radius: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .phase-launch-btn span.sub {
+      font-size: clamp(0.85rem, 1.1vw, 1rem);
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    /* 透明背景卡通圖案樣式（嚴格無背景、無邊框） */
+    .cartoon-figure {
+      width: clamp(95px, 14vh, 140px);
+      height: clamp(95px, 14vh, 140px);
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .cartoon-figure svg {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: visible;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    /* 題目與卡通圖並排容器 */
+    .prompt-with-cartoon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(18px, 3vw, 36px);
+      width: 100%;
+    }
+
+    /* 第一關：左右並排（左方畫布 + 卡通圖、右方控制與自評），免捲動 */
+    .p1-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: clamp(230px, 34vh, 300px);
+      height: clamp(230px, 34vh, 300px);
+      background: #121633;
+      border: 4px solid var(--neon-yellow);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 0 rgba(255, 230, 0, 0.25);
+      overflow: hidden;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    /* 米字格輔助線 */
+    .canvas-grid-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: 
+        linear-gradient(to right, transparent 49.5%, rgba(255,255,255,0.08) 49.5%, rgba(255,255,255,0.08) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(255,255,255,0.08) 49.5%, rgba(255,255,255,0.08) 50.5%, transparent 50.5%);
+    }
+
+    .target-character-bg {
+      font-size: clamp(140px, 23vh, 195px);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .target-character-bg.highlight-mode {
+      color: #8892b0;
+    }
+
+    #drawingCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .p1-side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .p1-word-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 2px solid #3d4685;
+      border-radius: 14px;
+      padding: 8px 18px;
+    }
+
+    .p1-word-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .p1-word-title {
+      font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+      font-weight: 900;
+      color: var(--neon-yellow);
+    }
+
+    .p1-tools-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .hint-box {
+      background: #1b224c;
+      border: 2px dashed var(--neon-yellow);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      color: var(--neon-yellow);
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p1-rate-box {
+      background: var(--bg-card);
+      border: 2px solid #353e78;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .p1-rate-box p {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .p1-rate-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    /* 大型題目展示區（第 2、3、4 關共用緊湊版） */
+    .prompt-stage {
+      background: #121633;
+      border: 3px solid var(--neon-yellow);
+      border-radius: 16px;
+      padding: 12px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .big-audio-btn {
+      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+      padding: 12px 28px;
+      border-radius: 50px;
+      background: var(--neon-pink);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 5px 0 #9e0b46;
+      cursor: pointer;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .big-audio-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9e0b46;
+    }
+
+    /* 選項列：4 個選項強制單行排列（1 列 4 格） */
+    .choices-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+      flex: 1;
+      max-height: 175px;
+      align-items: stretch;
+    }
+
+    /* 選項列：3 個選項強制單行排列（1 列 3 格） */
+    .choices-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      flex: 1;
+      max-height: 175px;
+      align-items: stretch;
+    }
+
+    .choice-card {
+      background: var(--bg-card);
+      border: 4px solid var(--neon-cyan);
+      border-radius: 16px;
+      padding: 10px 8px;
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-weight: 900;
+      color: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #086b5e;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    .choice-card:hover {
+      background: #2f3870;
+    }
+
+    .choice-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #086b5e;
+    }
+
+    /* 多選題被選中狀態 (Phase 2) */
+    .choice-card.selected {
+      background: #392f75;
+      border-color: var(--neon-yellow);
+      box-shadow: 0 6px 0 #b29f00;
+      color: var(--neon-yellow);
+    }
+
+    /* 答對與答錯視覺回饋 */
+    .choice-card.correct {
+      background: #064e3b !important;
+      border-color: var(--neon-green) !important;
+      color: var(--neon-green) !important;
+      box-shadow: 0 5px 0 #042f24 !important;
+    }
+
+    .choice-card.wrong {
+      background: #5c1127 !important;
+      border-color: var(--neon-pink) !important;
+      color: #ff9ebb !important;
+      box-shadow: 0 5px 0 #380716 !important;
+    }
+
+    .word-stem-display {
+      font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #ffffff;
+    }
+
+    .word-stem-display .highlight-target {
+      color: var(--neon-yellow);
+      text-shadow: 0 0 12px rgba(255, 230, 0, 0.35);
+    }
+
+    .sentence-display {
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+      max-width: 900px;
+      text-align: left;
+    }
+
+    .sentence-blank {
+      display: inline-block;
+      min-width: 105px;
+      border-bottom: 4px solid var(--neon-yellow);
+      color: var(--neon-yellow);
+      padding: 0 8px;
+      margin: 0 4px;
+      text-align: center;
+    }
+
+    /* 底部單行回饋與按鈕列 */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 54px;
+      background: #10132b;
+      border: 2px solid #2e376d;
+      border-radius: 12px;
+      padding: 6px 18px;
+      flex-shrink: 0;
+    }
+
+    .feedback-banner {
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      font-weight: 700;
+      color: var(--text-muted);
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 過關結算卡 */
+    .summary-box {
+      background: #121633;
+      border: 4px solid var(--neon-yellow);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      max-width: 620px;
+      margin: auto;
+    }
+
+    .summary-score {
+      font-size: 3.6rem;
+      font-weight: 900;
+      color: var(--neon-green);
+      margin: 12px 0;
+    }
+
+    /* 針對較窄螢幕的微調，仍維持單行不換行 */
+    @media (max-width: 900px) {
+      .arcade-header { padding: 0 10px; }
+      .screen { padding: 10px 12px; }
+      .radical-grid { gap: 6px; }
+      .phase-launch-grid { gap: 8px; }
+      .choices-grid-4, .choices-grid-3 { gap: 10px; }
+      .p1-main-row { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="arcade-cabinet">
+  <!-- 頂部街機導航列（單行） -->
+  <header class="arcade-header">
+    <h1 class="game-title">🕹️ 聲旁街機大挑戰（二）</h1>
+    <nav class="nav-bar">
+      <button class="arcade-btn active-phase" id="nav-home" onclick="switchScreen('home')">🏠 首頁</button>
+      <button class="arcade-btn" id="nav-p1" onclick="startPhase(1)">第一關：圈聲旁</button>
+      <button class="arcade-btn" id="nav-p2" onclick="startPhase(2)">第二關：聽音辨字</button>
+      <button class="arcade-btn" id="nav-p3" onclick="startPhase(3)">第三關：配詞挑戰</button>
+      <button class="arcade-btn" id="nav-p4" onclick="startPhase(4)">第四關：句子填充</button>
+    </nav>
+  </header>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <section id="screen-home" class="screen active">
+    <div class="instruction-banner">
+      <h2>🎯 本課目標聲旁家族（共 6 個）</h2>
+      <p>點擊「🔊 聽讀音」先熟悉 6 個聲旁的廣東話讀音，然後選擇下方關卡開始挑戰！</p>
+    </div>
+
+    <!-- 6 個聲旁卡片單行排列 -->
+    <div class="radical-grid" id="home-radical-grid"></div>
+
+    <!-- 4 個關卡按鈕單行排列 -->
+    <div class="phase-launch-grid">
+      <button class="arcade-btn btn-pink phase-launch-btn" onclick="startPhase(1)">
+        <span>✍️ 第一關：圈出聲旁</span>
+        <span class="sub">用畫筆圈出字中的聲旁部件</span>
+      </button>
+      <button class="arcade-btn btn-green phase-launch-btn" onclick="startPhase(2)">
+        <span>🎧 第二關：聽音辨字</span>
+        <span class="sub">聽讀音，選出所有同音的字</span>
+      </button>
+      <button class="arcade-btn btn-orange phase-launch-btn" onclick="startPhase(3)">
+        <span>🧩 第三關：配詞挑戰</span>
+        <span class="sub">看目標字與插圖，選出正確配詞</span>
+      </button>
+      <button class="arcade-btn phase-launch-btn" style="border-color: var(--neon-yellow); color: var(--neon-yellow);" onclick="startPhase(4)">
+        <span>📝 第四關：句子填充</span>
+        <span class="sub">把正確的詞語放回句子當中</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 1: SPOTTING RADICAL ==================== -->
+  <section id="screen-p1" class="screen">
+    <div class="phase-status-bar">
+      <span class="badge-cyan">✍️ 第一關：圈出字中的聲旁</span>
+      <span id="p1-progress">進度：1 / 10</span>
+      <span class="badge-yellow" id="p1-score">自我評分：0 題正確</span>
+    </div>
+
+    <div class="instruction-banner">
+      <h2>請用手指、觸控筆或滑鼠，在方格內圈出這個字的「聲旁」！</h2>
+    </div>
+
+    <div class="p1-main-row">
+      <!-- 左側：繪圖畫布 -->
+      <div class="canvas-container" id="p1-canvas-box">
+        <div class="canvas-grid-lines"></div>
+        <div class="target-character-bg" id="p1-target-char">誇</div>
+        <canvas id="drawingCanvas"></canvas>
+      </div>
+
+      <!-- 右側：卡通圖案 + 工具按鈕 + 自我評分 -->
+      <div class="p1-side-panel">
+        <div class="p1-word-header">
+          <div class="cartoon-figure" id="p1-cartoon-box"></div>
+          <div class="p1-word-info">
+            <div class="p1-word-title" id="p1-word-label">詞語：誇張</div>
+            <button class="arcade-btn" onclick="playCurrentP1Audio()">🔊 聽單字與詞語讀音</button>
+          </div>
+        </div>
+
+        <div class="p1-tools-row">
+          <button class="arcade-btn btn-orange" onclick="clearCanvas()">🧹 清除重畫</button>
+          <button class="arcade-btn" onclick="toggleP1Hint()">💡 顯示聲旁答案</button>
+          <button class="arcade-btn" onclick="playCurrentP1Audio()">🔁 重聽讀音</button>
+        </div>
+
+        <div class="hint-box" id="p1-hint-box">
+          圈好之後，可以按「💡 顯示聲旁答案」核對自己有沒有圈對！
+        </div>
+
+        <div class="p1-rate-box">
+          <p>👇 請自我評分（你剛才圈對了聲旁嗎？）：</p>
+          <div class="p1-rate-row">
+            <button class="arcade-btn btn-green" style="font-size:1.25rem; padding:12px;" onclick="ratePhase1(true)">
+              ⭕ 我圈對了！
+            </button>
+            <button class="arcade-btn btn-pink" style="font-size:1.25rem; padding:12px;" onclick="ratePhase1(false)">
+              ❌ 我圈錯了，再記一次
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 2: MATCHING PRONUNCIATION ==================== -->
+  <section id="screen-p2" class="screen">
+    <div class="phase-status-bar">
+      <span class="badge-cyan">🎧 第二關：聽音辨字（可多選）</span>
+      <span id="p2-progress">進度：1 / 10</span>
+      <span class="badge-yellow" id="p2-score">得分：0</span>
+    </div>
+
+    <div class="instruction-banner">
+      <h2>仔細聽讀音，選出下面所有符合這個讀音的字！（可能有多於 1 個）</h2>
+    </div>
+
+    <div class="prompt-stage">
+      <button class="big-audio-btn" onclick="playPhase2TargetAudio()">
+        🔊 點擊播放目標讀音
+      </button>
+      <div style="color: var(--neon-yellow); font-size: 1.05rem; font-weight: 700;">
+        💡 點擊下方字卡可選取或取消選取，選好全部同音字後按右下角「✅ 確定提交」！
+      </div>
+    </div>
+
+    <!-- 4 個選項單行排列 -->
+    <div class="choices-grid-4" id="p2-choices"></div>
+
+    <div class="bottom-bar">
+      <div class="feedback-banner" id="p2-feedback">請選擇所有同音的字，然後按確定提交。</div>
+      <div style="display:flex; gap:10px;">
+        <button class="arcade-btn btn-green" id="p2-submit-btn" onclick="submitPhase2()">✅ 確定提交</button>
+        <button class="arcade-btn btn-orange" id="p2-next-btn" style="display:none;" onclick="nextPhase2Question()">下一題 ➡️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 3: FORMING WORDS ==================== -->
+  <section id="screen-p3" class="screen">
+    <div class="phase-status-bar">
+      <span class="badge-cyan">🧩 第三關：配詞挑戰</span>
+      <span id="p3-progress">進度：1 / 10</span>
+      <span class="badge-yellow" id="p3-score">得分：0</span>
+    </div>
+
+    <div class="instruction-banner">
+      <h2 id="p3-question-title">哪一個字可以與「誇」組成正確的詞語？</h2>
+    </div>
+
+    <div class="prompt-stage">
+      <div class="prompt-with-cartoon">
+        <div class="cartoon-figure" id="p3-cartoon-box"></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <div class="word-stem-display" id="p3-word-template">誇 ＿</div>
+          <button class="arcade-btn btn-pink" onclick="playPhase3WordAudio()">🔊 聽目標詞語讀音</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 個選項單行排列 -->
+    <div class="choices-grid-3" id="p3-choices"></div>
+
+    <div class="bottom-bar">
+      <div class="feedback-banner" id="p3-feedback">請點擊上方 3 個選項中正確的一個！</div>
+      <button class="arcade-btn btn-orange" id="p3-next-btn" style="display:none;" onclick="nextPhase3Question()">下一題 ➡️</button>
+    </div>
+  </section>
+
+  <!-- ==================== PHASE 4: FILL IN THE BLANKS ==================== -->
+  <section id="screen-p4" class="screen">
+    <div class="phase-status-bar">
+      <span class="badge-cyan">📝 第四關：句子填充</span>
+      <span id="p4-progress">進度：1 / 10</span>
+      <span class="badge-yellow" id="p4-score">得分：0</span>
+    </div>
+
+    <div class="instruction-banner">
+      <h2>請選出最合適的詞語填入句子空格中！</h2>
+    </div>
+
+    <div class="prompt-stage">
+      <div class="prompt-with-cartoon">
+        <div class="cartoon-figure" id="p4-cartoon-box"></div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <div class="sentence-display" id="p4-sentence">他說話總是十分＿＿，把小事說成大事。</div>
+          <button class="arcade-btn btn-pink" onclick="playPhase4SentenceAudio()">🔊 聽完整句子讀音</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 個選項單行排列 -->
+    <div class="choices-grid-4" id="p4-choices"></div>
+
+    <div class="bottom-bar">
+      <div class="feedback-banner" id="p4-feedback">請選擇正確的詞語填入空格。</div>
+      <button class="arcade-btn btn-orange" id="p4-next-btn" style="display:none;" onclick="nextPhase4Question()">下一題 ➡️</button>
+    </div>
+  </section>
+
+  <!-- ==================== SUMMARY SCREEN ==================== -->
+  <section id="screen-summary" class="screen">
+    <div class="summary-box">
+      <h2 style="font-size:2.2rem; color:var(--neon-yellow); margin:0;">🏆 關卡完成！</h2>
+      <p id="summary-phase-name" style="font-size:1.3rem; color:var(--neon-cyan);">第一關：圈出聲旁</p>
+      <div class="summary-score" id="summary-score-text">10 / 10</div>
+      <p id="summary-encouragement" style="font-size:1.2rem; line-height:1.5; color:#fff;">
+        做得非常好！你對聲旁家族越來越熟悉了！
+      </p>
+      <div style="display:flex; justify-content:center; gap:16px; margin-top:20px; flex-wrap:wrap;">
+        <button class="arcade-btn btn-green" style="font-size:1.2rem; padding:12px 24px;" onclick="replayCurrentPhase()">🔄 再玩一次本關（隨機抽題）</button>
+        <button class="arcade-btn btn-pink" style="font-size:1.2rem; padding:12px 24px;" onclick="switchScreen('home')">🏠 返回首頁選關</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ============================================================================
+  // 0. 透明背景卡通插圖庫 (SVG, 無背景色, 對應新題庫 33 個詞語的意思)
+  // ============================================================================
+  const CARTOON_SVGS = {
+    "誇": `<svg viewBox="0 0 120 120"><circle cx="42" cy="62" r="26" fill="#ffd166" stroke="#fff" stroke-width="3"/><circle cx="36" cy="54" r="4" fill="#1e293b"/><path d="M48 58 Q68 48 68 72 Q68 85 48 76 Z" fill="#ef476f" stroke="#fff" stroke-width="2"/><polygon points="68,55 106,36 106,86 68,72" fill="#00f5d4" stroke="#fff" stroke-width="3"/><path d="M108 42 L116 34 M110 60 L118 60 M108 78 L116 86" stroke="#ffe600" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "跨": `<svg viewBox="0 0 120 120"><path d="M30 98 L30 62 L90 62 L90 98" fill="none" stroke="#fff" stroke-width="6"/><rect x="26" y="56" width="68" height="10" rx="4" fill="#ff2a85" stroke="#fff" stroke-width="2"/><circle cx="62" cy="24" r="10" fill="#ffd166"/><path d="M40 52 L60 36 L82 44 M56 46 L34 66 M62 46 L88 52" stroke="#00f5d4" stroke-width="6" stroke-linecap="round" fill="none"/></svg>`,
+    "垮": `<svg viewBox="0 0 120 120"><line x1="18" y1="96" x2="102" y2="96" stroke="#94a3b8" stroke-width="5"/><rect x="24" y="52" width="10" height="44" transform="rotate(-18 24 96)" fill="#b45309" stroke="#fff" stroke-width="2"/><rect x="82" y="52" width="10" height="44" transform="rotate(25 82 96)" fill="#b45309" stroke="#fff" stroke-width="2"/><path d="M22 56 L58 76 L96 48" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/><path d="M52 30 L58 46 M68 28 L62 46" stroke="#ff2a85" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "蘭": `<svg viewBox="0 0 120 120"><polygon points="40,74 80,74 72,104 48,104" fill="#d97706" stroke="#fff" stroke-width="3"/><path d="M60 74 Q32 50 24 26 M60 74 Q88 50 96 26 M60 74 Q60 42 60 18" fill="none" stroke="#00e676" stroke-width="6" stroke-linecap="round"/><circle cx="48" cy="34" r="10" fill="#e879f9" stroke="#fff" stroke-width="2"/><circle cx="72" cy="30" r="10" fill="#c084fc" stroke="#fff" stroke-width="2"/><circle cx="60" cy="20" r="10" fill="#f472b6" stroke="#fff" stroke-width="2"/></svg>`,
+    "爛": `<svg viewBox="0 0 120 120"><path d="M36 26 L50 26 Q60 36 70 26 L84 26 L102 46 L88 60 L78 50 L78 96 L64 88 L54 98 L42 90 L42 50 L32 60 L18 46 Z" fill="#60a5fa" stroke="#fff" stroke-width="3"/><rect x="48" y="56" width="16" height="14" transform="rotate(-12 56 63)" fill="#fbbf24" stroke="#78350f" stroke-width="2" stroke-dasharray="3,2"/></svg>`,
+    "欄": `<svg viewBox="0 0 120 120"><rect x="14" y="34" width="92" height="10" rx="5" fill="#cbd5e1" stroke="#fff" stroke-width="2"/><rect x="14" y="76" width="92" height="10" rx="5" fill="#cbd5e1" stroke="#fff" stroke-width="2"/><line x1="26" y1="26" x2="26" y2="98" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><line x1="48" y1="26" x2="48" y2="98" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><line x1="72" y1="26" x2="72" y2="98" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><line x1="94" y1="26" x2="94" y2="98" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/></svg>`,
+    "攔": `<svg viewBox="0 0 120 120"><polygon points="60,14 104,40 104,80 60,106 16,80 16,40" fill="#ef4444" stroke="#fff" stroke-width="4"/><path d="M46 76 L46 48 Q46 42 51 42 Q56 42 56 48 L56 38 Q56 32 61 32 Q66 32 66 38 L66 42 Q66 36 71 36 Q76 36 76 42 L76 76 Q76 88 60 88 Q46 88 46 76 Z" fill="#fde047" stroke="#1e293b" stroke-width="2"/></svg>`,
+    "斕": `<svg viewBox="0 0 120 120"><circle cx="38" cy="42" r="18" fill="#ff2a85" opacity="0.9"/><circle cx="76" cy="38" r="18" fill="#ffe600" opacity="0.9"/><circle cx="42" cy="78" r="18" fill="#00f5d4" opacity="0.9"/><circle cx="78" cy="76" r="18" fill="#a855f7" opacity="0.9"/><polygon points="60,44 65,55 77,57 68,65 70,77 60,71 50,77 52,65 43,57 55,55" fill="#ffffff"/></svg>`,
+    "瀾": `<svg viewBox="0 0 120 120"><path d="M12 52 Q30 34 48 52 T84 52 T108 52" fill="none" stroke="#00f5d4" stroke-width="7" stroke-linecap="round"/><path d="M12 74 Q30 56 48 74 T84 74 T108 74" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/><path d="M18 94 Q36 78 54 94 T90 94" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/></svg>`,
+    "皎": `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="36" fill="#fef08a" stroke="#fde047" stroke-width="4"/><circle cx="48" cy="48" r="6" fill="#facc15" opacity="0.6"/><circle cx="72" cy="68" r="8" fill="#facc15" opacity="0.6"/><polygon points="22,26 25,32 32,35 25,38 22,44 19,38 12,35 19,32" fill="#fff"/><polygon points="98,28 100,33 105,35 100,37 98,42 96,37 91,35 96,33" fill="#fff"/></svg>`,
+    "跤": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="96" rx="38" ry="8" fill="#38bdf8" opacity="0.7"/><circle cx="36" cy="48" r="12" fill="#ffd166" stroke="#fff" stroke-width="2"/><path d="M46 56 L72 72 M56 62 L40 84 M56 62 L76 44 M72 72 L96 58 M72 72 L88 88" stroke="#ff2a85" stroke-width="6" stroke-linecap="round"/><path d="M22 30 L30 38 M38 24 L40 34" stroke="#ffe600" stroke-width="3" stroke-linecap="round"/></svg>`,
+    "較": `<svg viewBox="0 0 120 120"><line x1="60" y1="22" x2="60" y2="98" stroke="#cbd5e1" stroke-width="6"/><polygon points="44,98 76,98 68,88 52,88" fill="#94a3b8"/><line x1="24" y1="44" x2="96" y2="34" stroke="#ffe600" stroke-width="5"/><path d="M24 44 L14 70 L34 70 Z" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="72" rx="14" ry="6" fill="#00f5d4"/><path d="M96 34 L86 60 L106 60 Z" fill="none" stroke="#fff" stroke-width="2"/><ellipse cx="96" cy="62" rx="14" ry="6" fill="#ff2a85"/></svg>`,
+    "校": `<svg viewBox="0 0 120 120"><rect x="20" y="46" width="80" height="54" rx="4" fill="#f59e0b" stroke="#fff" stroke-width="3"/><polygon points="14,46 60,18 106,46" fill="#ef4444" stroke="#fff" stroke-width="3"/><circle cx="60" cy="36" r="9" fill="#fff" stroke="#1e293b" stroke-width="2"/><polyline points="60,31 60,36 64,38" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="50" y="72" width="20" height="28" fill="#3b82f6" stroke="#fff" stroke-width="2"/></svg>`,
+    "咬": `<svg viewBox="0 0 120 120"><circle cx="48" cy="60" r="28" fill="#d97706" stroke="#fff" stroke-width="3"/><path d="M30 40 L22 22 L42 32 Z" fill="#92400e" stroke="#fff" stroke-width="2"/><circle cx="44" cy="50" r="4" fill="#1e293b"/><circle cx="78" cy="66" r="16" fill="#00e676" stroke="#fff" stroke-width="3"/><path d="M52 64 L72 56 L72 76 L52 72 Z" fill="#78350f"/><polygon points="60,59 63,65 66,58" fill="#fff"/></svg>`,
+    "效": `<svg viewBox="0 0 120 120"><g transform="rotate(-30 60 60)"><rect x="30" y="44" width="30" height="32" rx="15" fill="#ef4444" stroke="#fff" stroke-width="3"/><rect x="56" y="44" width="34" height="32" rx="15" fill="#38bdf8" stroke="#fff" stroke-width="3"/></g><circle cx="88" cy="32" r="16" fill="#00e676" stroke="#fff" stroke-width="2"/><polyline points="80,32 86,38 96,26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "郊": `<svg viewBox="0 0 120 120"><circle cx="92" cy="28" r="14" fill="#ffe600"/><polygon points="12,96 46,38 80,96" fill="#10b981" stroke="#fff" stroke-width="3"/><polygon points="48,96 78,48 108,96" fill="#059669" stroke="#fff" stroke-width="3"/><rect x="26" y="78" width="8" height="20" fill="#78350f"/><circle cx="30" cy="68" r="14" fill="#22c55e" stroke="#fff" stroke-width="2"/></svg>`,
+    "狡": `<svg viewBox="0 0 120 120"><polygon points="24,30 42,54 20,62" fill="#f97316" stroke="#fff" stroke-width="2"/><polygon points="96,30 78,54 100,62" fill="#f97316" stroke="#fff" stroke-width="2"/><polygon points="20,52 100,52 60,102" fill="#fb923c" stroke="#fff" stroke-width="3"/><polygon points="42,78 78,78 60,102" fill="#fff"/><circle cx="60" cy="100" r="5" fill="#1e293b"/><line x1="36" y1="64" x2="50" y2="68" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><line x1="84" y1="64" x2="70" y2="68" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "蛟": `<svg viewBox="0 0 120 120"><path d="M20 84 Q36 44 60 66 T96 36" fill="none" stroke="#00e676" stroke-width="14" stroke-linecap="round"/><circle cx="96" cy="36" r="12" fill="#00e676" stroke="#fff" stroke-width="2"/><path d="M92 24 L86 12 M102 24 L108 12" stroke="#ffe600" stroke-width="4" stroke-linecap="round"/><circle cx="98" cy="34" r="3" fill="#1e293b"/><path d="M14 96 Q38 82 62 96 T108 96" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg>`,
+    "絞": `<svg viewBox="0 0 120 120"><circle cx="60" cy="30" r="14" fill="#ffd166" stroke="#fff" stroke-width="2"/><rect x="38" y="48" width="44" height="50" rx="14" fill="#60a5fa" stroke="#fff" stroke-width="3"/><circle cx="60" cy="74" r="14" fill="#ef4444" opacity="0.8"/><path d="M52 70 Q60 62 68 70 Q64 80 56 76" fill="none" stroke="#ffe600" stroke-width="3"/><path d="M22 64 L32 70 M22 82 L32 76 M98 64 L88 70 M98 82 L88 76" stroke="#ff2a85" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "咐": `<svg viewBox="0 0 120 120"><rect x="28" y="22" width="64" height="80" rx="8" fill="#fef08a" stroke="#f59e0b" stroke-width="4"/><rect x="44" y="14" width="32" height="14" rx="4" fill="#94a3b8" stroke="#fff" stroke-width="2"/><polyline points="38,48 44,54 54,42" fill="none" stroke="#00e676" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="48" x2="82" y2="48" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><polyline points="38,72 44,78 54,66" fill="none" stroke="#00e676" stroke-width="4" stroke-linecap="round"/><line x1="60" y1="72" x2="82" y2="72" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "附": `<svg viewBox="0 0 120 120"><ellipse cx="60" cy="92" rx="36" ry="12" fill="#00f5d4" opacity="0.35"/><path d="M60 90 C36 64 34 44 34 36 A26 26 0 1 1 86 36 C86 44 84 64 60 90 Z" fill="#ff2a85" stroke="#fff" stroke-width="3"/><circle cx="60" cy="36" r="10" fill="#fff"/></svg>`,
+    "符": `<svg viewBox="0 0 120 120"><line x1="32" y1="18" x2="32" y2="102" stroke="#ffe600" stroke-width="5"/><line x1="24" y1="30" x2="40" y2="30" stroke="#ffe600" stroke-width="4"/><line x1="24" y1="54" x2="36" y2="54" stroke="#ffe600" stroke-width="3"/><line x1="24" y1="78" x2="40" y2="78" stroke="#ffe600" stroke-width="4"/><circle cx="76" cy="58" r="24" fill="#00e676" stroke="#fff" stroke-width="3"/><polyline points="64,58 73,67 89,49" fill="none" stroke="#062916" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    "府": `<svg viewBox="0 0 120 120"><path d="M30 50 A30 26 0 0 1 90 50 Z" fill="#38bdf8" stroke="#fff" stroke-width="3"/><line x1="60" y1="12" x2="60" y2="24" stroke="#ffe600" stroke-width="4"/><rect x="22" y="50" width="76" height="10" fill="#cbd5e1" stroke="#fff" stroke-width="2"/><rect x="28" y="60" width="10" height="34" fill="#e2e8f0"/><rect x="55" y="60" width="10" height="34" fill="#e2e8f0"/><rect x="82" y="60" width="10" height="34" fill="#e2e8f0"/><rect x="16" y="94" width="88" height="10" rx="3" fill="#94a3b8" stroke="#fff" stroke-width="2"/></svg>`,
+    "舒": `<svg viewBox="0 0 120 120"><rect x="24" y="38" width="72" height="38" rx="12" fill="#a855f7" stroke="#fff" stroke-width="3"/><rect x="14" y="54" width="18" height="32" rx="8" fill="#c084fc" stroke="#fff" stroke-width="3"/><rect x="88" y="54" width="18" height="32" rx="8" fill="#c084fc" stroke="#fff" stroke-width="3"/><rect x="26" y="68" width="68" height="20" rx="6" fill="#9333ea" stroke="#fff" stroke-width="3"/><path d="M52 24 C52 18 60 18 60 24 C60 18 68 18 68 24 C68 32 60 36 60 36 C60 36 52 32 52 24 Z" fill="#ff2a85"/></svg>`,
+    "捨": `<svg viewBox="0 0 120 120"><path d="M32 68 L22 44 Q20 38 26 36 Q32 34 35 42 L40 54 L42 28 Q43 22 49 22 Q55 22 54 30 L53 52 L60 26 Q62 20 68 22 Q74 24 71 32 L64 54 L74 36 Q78 30 83 34 Q88 38 83 46 L68 78 Q58 94 42 88 Q30 82 32 68 Z" fill="#ffd166" stroke="#fff" stroke-width="3"/><path d="M16 28 Q12 40 18 52 M92 28 Q98 40 90 52" fill="none" stroke="#00f5d4" stroke-width="4" stroke-linecap="round"/></svg>`,
+    "盯": `<svg viewBox="0 0 120 120"><circle cx="38" cy="54" r="22" fill="#fff" stroke="#00f5d4" stroke-width="4"/><circle cx="44" cy="54" r="10" fill="#1e293b"/><circle cx="47" cy="50" r="3" fill="#fff"/><circle cx="82" cy="54" r="22" fill="#fff" stroke="#00f5d4" stroke-width="4"/><circle cx="88" cy="54" r="10" fill="#1e293b"/><circle cx="91" cy="50" r="3" fill="#fff"/><path d="M56 88 L88 88 L100 78 L100 98 L88 88" fill="#ff9100"/></svg>`,
+    "打": `<svg viewBox="0 0 120 120"><rect x="22" y="22" width="76" height="76" rx="6" fill="#38bdf8" stroke="#fff" stroke-width="4"/><polygon points="22,22 48,14 48,104 22,98" fill="#f59e0b" stroke="#fff" stroke-width="3"/><polygon points="98,22 72,14 72,104 98,98" fill="#f59e0b" stroke="#fff" stroke-width="3"/><circle cx="60" cy="46" r="10" fill="#ffe600"/></svg>`,
+    "叮": `<svg viewBox="0 0 120 120"><path d="M60 18 L60 74" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M18 58 Q60 14 102 58 Z" fill="#ff2a85" stroke="#fff" stroke-width="3"/><path d="M60 74 Q60 92 46 92 Q36 92 36 82" fill="none" stroke="#ffe600" stroke-width="6" stroke-linecap="round"/></svg>`,
+    "訂": `<svg viewBox="0 0 120 120"><circle cx="44" cy="96" r="8" fill="#ffe600"/><circle cx="82" cy="96" r="8" fill="#ffe600"/><path d="M16 26 L28 26 L40 78 L88 78 L98 42 L34 42" fill="none" stroke="#00f5d4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="48" y="30" width="32" height="28" rx="4" fill="#f59e0b" stroke="#fff" stroke-width="2"/></svg>`,
+    "頂": `<svg viewBox="0 0 120 120"><polygon points="16,100 60,28 104,100" fill="#10b981" stroke="#fff" stroke-width="3"/><polygon points="45,52 60,28 75,52 66,48 60,54 54,48" fill="#fff"/><line x1="60" y1="8" x2="60" y2="30" stroke="#ffe600" stroke-width="4"/><polygon points="60,8 88,16 60,24" fill="#ff2a85"/></svg>`,
+    "亭": `<svg viewBox="0 0 120 120"><path d="M14 48 Q60 12 106 48 Z" fill="#f59e0b" stroke="#fff" stroke-width="3"/><circle cx="60" cy="22" r="6" fill="#ffe600"/><line x1="30" y1="48" x2="30" y2="94" stroke="#ef4444" stroke-width="7"/><line x1="90" y1="48" x2="90" y2="94" stroke="#ef4444" stroke-width="7"/><rect x="18" y="92" width="84" height="10" rx="4" fill="#94a3b8" stroke="#fff" stroke-width="2"/></svg>`,
+    "釘": `<svg viewBox="0 0 120 120"><g transform="rotate(30 60 60)"><ellipse cx="60" cy="24" rx="22" ry="7" fill="#cbd5e1" stroke="#fff" stroke-width="3"/><polygon points="53,28 67,28 63,86 60,104 57,86" fill="#94a3b8" stroke="#fff" stroke-width="3"/></g></svg>`,
+    "汀": `<svg viewBox="0 0 120 120"><path d="M10 92 Q35 80 60 92 T110 92" fill="none" stroke="#38bdf8" stroke-width="6"/><line x1="10" y1="70" x2="110" y2="70" stroke="#fff" stroke-width="6"/><line x1="36" y1="22" x2="36" y2="90" stroke="#ffe600" stroke-width="6"/><line x1="84" y1="22" x2="84" y2="90" stroke="#ffe600" stroke-width="6"/><line x1="36" y1="30" x2="14" y2="70" stroke="#00f5d4" stroke-width="2"/><line x1="36" y1="30" x2="56" y2="70" stroke="#00f5d4" stroke-width="2"/><line x1="84" y1="30" x2="64" y2="70" stroke="#00f5d4" stroke-width="2"/><line x1="84" y1="30" x2="106" y2="70" stroke="#00f5d4" stroke-width="2"/></svg>`
+  };
+
+  function renderCartoon(char) {
+    return CARTOON_SVGS[char] || "";
+  }
+
+  // ============================================================================
+  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句
+  // ============================================================================
+  const RADICAL_FAMILIES = [
+    { radical: "夸", examples: "誇、跨、垮" },
+    { radical: "闌", examples: "蘭、爛、欄、攔、斕、瀾" },
+    { radical: "交", examples: "皎、跤、較、校、咬、效、郊、狡、蛟、絞" },
+    { radical: "付", examples: "咐、附、符、府" },
+    { radical: "舍", examples: "舒、捨" },
+    { radical: "丁", examples: "盯、打、叮、訂、頂、亭、釘、汀" }
+  ];
+
+  const WORD_BANK = [
+    // 1. 夸 家族
+    { char: "誇", radical: "夸", soundGroup: "kwaa1", word: "誇張", p3Prompt: "誇", p3Partner: "張", p3Template: "誇 ＿", sentence: "他說話總是十分＿＿，把小事說成大事。" },
+    { char: "跨", radical: "夸", soundGroup: "kwaa1", word: "跨欄", p3Prompt: "跨", p3Partner: "欄", p3Template: "跨 ＿", sentence: "運動員在跑道上飛快地＿＿。" },
+    { char: "垮", radical: "夸", soundGroup: "kwaa2", word: "垮下來", p3Prompt: "垮", p3Partner: "下來", p3Template: "垮 ＿＿", sentence: "舊木架承受不住重量，一下子＿＿＿了。" },
+
+    // 2. 闌 家族
+    { char: "蘭", radical: "闌", soundGroup: "laan4", word: "蘭花", p3Prompt: "蘭", p3Partner: "花", p3Template: "蘭 ＿", sentence: "媽媽在花盆裡種了一棵清香的＿＿。" },
+    { char: "爛", radical: "闌", soundGroup: "laan6", word: "破爛", p3Prompt: "爛", p3Partner: "破", p3Template: "＿ 爛", sentence: "這件舊衣服已經穿得很＿＿了。" },
+    { char: "欄", radical: "闌", soundGroup: "laan4", word: "欄杆", p3Prompt: "欄", p3Partner: "杆", p3Template: "欄 ＿", sentence: "過馬路時，千萬不要攀爬路邊的＿＿。" },
+    { char: "攔", radical: "闌", soundGroup: "laan4", word: "阻攔", p3Prompt: "攔", p3Partner: "阻", p3Template: "＿ 攔", sentence: "保安員在門口＿＿陌生人進入大廈。" },
+    { char: "斕", radical: "闌", soundGroup: "laan4", word: "五彩斑斕", p3Prompt: "斕", p3Partner: "五彩斑", p3Template: "＿＿＿ 斕", sentence: "花園裡開滿了＿＿＿＿的鮮花。" },
+    { char: "瀾", radical: "闌", soundGroup: "laan4", word: "波瀾", p3Prompt: "瀾", p3Partner: "波", p3Template: "＿ 瀾", sentence: "微風吹過，平靜的湖面泛起了陣陣＿＿。" },
+
+    // 3. 交 家族
+    { char: "皎", radical: "交", soundGroup: "gaau2", word: "皎潔", p3Prompt: "皎", p3Partner: "潔", p3Template: "皎 ＿", sentence: "中秋節的晚上，天空掛着一輪＿＿的明月。" },
+    { char: "跤", radical: "交", soundGroup: "gaau1", word: "摔跤", p3Prompt: "跤", p3Partner: "摔", p3Template: "＿ 跤", sentence: "地面很濕滑，弟弟不小心＿＿了。" },
+    { char: "較", radical: "交", soundGroup: "gaau3", word: "比較", p3Prompt: "較", p3Partner: "比", p3Template: "＿ 較", sentence: "買東西前，我們可以先＿＿不同店舖的價錢。" },
+    { char: "校", radical: "交", soundGroup: "haau6", word: "學校", p3Prompt: "校", p3Partner: "學", p3Template: "＿ 校", sentence: "我們每天早上八時回到＿＿上課。" },
+    { char: "咬", radical: "交", soundGroup: "ngaau5", word: "咬住", p3Prompt: "咬", p3Partner: "住", p3Template: "咬 ＿", sentence: "小狗用嘴巴緊緊＿＿玩具球。" },
+    { char: "效", radical: "交", soundGroup: "haau6", word: "效果", p3Prompt: "效", p3Partner: "果", p3Template: "效 ＿", sentence: "吃了醫生開的感冒藥後，治療＿＿很好。" },
+    { char: "郊", radical: "交", soundGroup: "gaau1", word: "郊外", p3Prompt: "郊", p3Partner: "外", p3Template: "郊 ＿", sentence: "放假時，我們一家人去＿＿呼吸新鮮空氣。" },
+    { char: "狡", radical: "交", soundGroup: "gaau2", word: "狡猾", p3Prompt: "狡", p3Partner: "猾", p3Template: "狡 ＿", sentence: "故事裡的狐狸非常＿＿，常常欺騙小動物。" },
+    { char: "蛟", radical: "交", soundGroup: "gaau1", word: "蛟龍", p3Prompt: "蛟", p3Partner: "龍", p3Template: "蛟 ＿", sentence: "傳說中的＿＿能夠在水裡呼風喚雨。" },
+    { char: "絞", radical: "交", soundGroup: "gaau2", word: "絞痛", p3Prompt: "絞", p3Partner: "痛", p3Template: "絞 ＿", sentence: "他吃了不乾淨的食物，肚子一陣陣＿＿。" },
+
+    // 4. 付 家族
+    { char: "咐", radical: "付", soundGroup: "fu3", word: "吩咐", p3Prompt: "咐", p3Partner: "吩", p3Template: "＿ 咐", sentence: "我按照老師的＿＿，把作業交給班長。" },
+    { char: "附", radical: "付", soundGroup: "fu6", word: "附近", p3Prompt: "附", p3Partner: "近", p3Template: "附 ＿", sentence: "我家＿＿有一間大型超級市場。" },
+    { char: "符", radical: "付", soundGroup: "fu4", word: "符合", p3Prompt: "符", p3Partner: "合", p3Template: "符 ＿", sentence: "他的身高＿＿參加籃球隊的要求。" },
+    { char: "府", radical: "付", soundGroup: "fu2", word: "政府", p3Prompt: "府", p3Partner: "政", p3Template: "＿ 府", sentence: "＿＿在社區興建了很多體育館和公園。" },
+
+    // 5. 舍 家族
+    { char: "舒", radical: "舍", soundGroup: "syu1", word: "舒服", p3Prompt: "舒", p3Partner: "服", p3Template: "舒 ＿", sentence: "這張沙發軟綿綿的，坐上去覺得很＿＿。" },
+    { char: "捨", radical: "舍", soundGroup: "se2", word: "不捨", p3Prompt: "捨", p3Partner: "不", p3Template: "＿ 捨", sentence: "畢業禮結束時，同學們都依依＿＿地道別。" },
+
+    // 6. 丁 家族
+    { char: "盯", radical: "丁", soundGroup: "ding1", word: "盯着", p3Prompt: "盯", p3Partner: "着", p3Template: "盯 ＿", sentence: "小貓目不轉睛地＿＿魚缸裡的金魚。" },
+    { char: "打", radical: "丁", soundGroup: "daa2", word: "打開", p3Prompt: "打", p3Partner: "開", p3Template: "打 ＿", sentence: "課室裡很悶熱，請幫我＿＿窗戶。" },
+    { char: "叮", radical: "丁", soundGroup: "ding1", word: "叮囑", p3Prompt: "叮", p3Partner: "囑", p3Template: "叮 ＿", sentence: "出門前，媽媽再三＿＿我要帶雨傘。" },
+    { char: "訂", radical: "丁", soundGroup: "ding6", word: "訂購", p3Prompt: "訂", p3Partner: "購", p3Template: "訂 ＿", sentence: "爸爸在網上＿＿了一部新的吸塵機。" },
+    { char: "頂", radical: "丁", soundGroup: "ding2", word: "山頂", p3Prompt: "頂", p3Partner: "山", p3Template: "＿ 頂", sentence: "我們努力行了兩個小時，終於到達＿＿了。" },
+    { char: "亭", radical: "丁", soundGroup: "ting4", word: "涼亭", p3Prompt: "亭", p3Partner: "涼", p3Template: "＿ 亭", sentence: "下雨了，行人紛紛跑進公園的＿＿避雨。" },
+    { char: "釘", radical: "丁", soundGroup: "deng1", word: "鐵釘", p3Prompt: "釘", p3Partner: "鐵", p3Template: "＿ 釘", sentence: "工人用錘子把＿＿打進木板裡。" },
+    { char: "汀", radical: "丁", soundGroup: "ting1", word: "汀九橋", p3Prompt: "汀", p3Partner: "九橋", p3Template: "汀 ＿＿", sentence: "巴士駛過宏偉的＿＿＿，橋下的海景很美。" }
+  ];
+
+  const QUESTIONS_PER_PHASE = 10;
+
+  // 取得可用於第三關及第四關的字詞清單
+  function getP3P4Bank() {
+    return WORD_BANK.filter(item => !item.excludeP3P4);
+  }
+
+  // ============================================================================
+  // 2. 復古街機音效合成器 (Web Audio API) & 廣東話語音朗讀 (zh-HK)
+  // ============================================================================
+  let audioCtx = null;
+
+  function playArcadeSound(type) {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const now = audioCtx.currentTime;
+
+      if (type === 'correct') {
+        // 街機過關金幣上揚音效 (C5 -> E5 -> G5 -> C6)
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+          gain.gain.setValueAtTime(0.22, now + idx * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 0.19);
+        });
+      } else if (type === 'wrong') {
+        // 街機錯誤低音提示
+        const notes = [220, 174.61];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.21);
+        });
+      } else if (type === 'fanfare') {
+        // 10 題完成勝利音效
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.1, 0.2, 0.3, 0.45, 0.58];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + times[idx]);
+          gain.gain.setValueAtTime(0.16, now + times[idx]);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + times[idx] + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + times[idx]);
+          osc.stop(now + times[idx] + 0.24);
+        });
+      }
+    } catch (e) {
+      console.warn("AudioContext play failed:", e);
+    }
+  }
+
+  function speakCantonese(text, rate = 0.85) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'zh-HK';
+    utter.rate = rate;
+
+    const voices = window.speechSynthesis.getVoices();
+    const hkVoice = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue')));
+    if (hkVoice) utter.voice = hkVoice;
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  // 工具函數：隨機洗牌
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // ============================================================================
+  // 3. 首頁初始化與畫面切換
+  // ============================================================================
+  let currentActivePhase = 1;
+
+  function initHomePage() {
+    const grid = document.getElementById('home-radical-grid');
+    grid.innerHTML = '';
+    RADICAL_FAMILIES.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'radical-card';
+      card.innerHTML = `
+        <div class="radical-char">${item.radical}</div>
+        <button class="arcade-btn btn-pink" style="width:100%;" onclick="speakCantonese('${item.radical}')">
+          🔊 聽讀音
+        </button>
+        <div class="radical-family-list">
+          家族字：<br>${item.examples}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function switchScreen(screenKey) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-bar .arcade-btn').forEach(b => b.classList.remove('active-phase'));
+
+    if (screenKey === 'home') {
+      document.getElementById('screen-home').classList.add('active');
+      document.getElementById('nav-home').classList.add('active-phase');
+    } else if (screenKey === 'summary') {
+      document.getElementById('screen-summary').classList.add('active');
+    } else {
+      document.getElementById(`screen-p${screenKey}`).classList.add('active');
+      document.getElementById(`nav-p${screenKey}`).classList.add('active-phase');
+    }
+  }
+
+  function startPhase(phaseNum) {
+    currentActivePhase = phaseNum;
+    switchScreen(phaseNum);
+    if (phaseNum === 1) initPhase1();
+    if (phaseNum === 2) initPhase2();
+    if (phaseNum === 3) initPhase3();
+    if (phaseNum === 4) initPhase4();
+  }
+
+  function replayCurrentPhase() {
+    startPhase(currentActivePhase);
+  }
+
+  function showPhaseSummary(phaseTitle, score, total) {
+    playArcadeSound('fanfare');
+    document.getElementById('summary-phase-name').textContent = phaseTitle;
+    document.getElementById('summary-score-text').textContent = `${score} / ${total}`;
+    let msg = "繼續努力！多聽讀音、多認聲旁，一定會越來越進步！";
+    if (score >= 9) msg = "太厲害了！你是聲旁街機大師！🌟";
+    else if (score >= 7) msg = "表現很好！已經掌握了大部分聲旁家族字！👍";
+    document.getElementById('summary-encouragement').textContent = msg;
+    switchScreen('summary');
+  }
+
+  // ============================================================================
+  // 4. 第一關：圈出聲旁 (HTML5 Canvas 支援手機、平板、電腦滑鼠/觸控板)
+  // ============================================================================
+  let p1Questions = [];
+  let p1Index = 0;
+  let p1Score = 0;
+  let isDrawing = false;
+  let canvas, ctx;
+
+  function setupCanvasEvents() {
+    canvas = document.getElementById('drawingCanvas');
+    ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const box = document.getElementById('p1-canvas-box');
+      if (!box) return;
+      canvas.width = box.clientWidth;
+      canvas.height = box.clientHeight;
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#ff2a85';
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    setTimeout(resizeCanvas, 50);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#ff2a85';
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('pointerup', () => { isDrawing = false; });
+    canvas.addEventListener('pointerCancel', () => { isDrawing = false; });
+    canvas.addEventListener('pointerleave', () => { isDrawing = false; });
+  }
+
+  function clearCanvas() {
+    if (!ctx || !canvas) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function initPhase1() {
+    p1Questions = shuffleArray(WORD_BANK).slice(0, QUESTIONS_PER_PHASE);
+    p1Index = 0;
+    p1Score = 0;
+    loadPhase1Question();
+  }
+
+  function loadPhase1Question() {
+    const q = p1Questions[p1Index];
+    document.getElementById('p1-progress').textContent = `進度：${p1Index + 1} / ${QUESTIONS_PER_PHASE}`;
+    document.getElementById('p1-score').textContent = `自我評分：${p1Score} 題正確`;
+
+    const charEl = document.getElementById('p1-target-char');
+    charEl.textContent = q.char;
+    charEl.classList.remove('highlight-mode');
+
+    document.getElementById('p1-word-label').textContent = `詞語：${q.word}`;
+    document.getElementById('p1-cartoon-box').innerHTML = renderCartoon(q.char);
+    document.getElementById('p1-hint-box').innerHTML = `圈好之後，可以按「💡 顯示聲旁答案」核對自己有沒有圈對！`;
+
+    const box = document.getElementById('p1-canvas-box');
+    if (canvas && box) {
+      canvas.width = box.clientWidth;
+      canvas.height = box.clientHeight;
+    }
+    clearCanvas();
+  }
+
+  function playCurrentP1Audio() {
+    const q = p1Questions[p1Index];
+    speakCantonese(`${q.char}，${q.word}`);
+  }
+
+  function toggleP1Hint() {
+    const q = p1Questions[p1Index];
+    const hintBox = document.getElementById('p1-hint-box');
+    hintBox.innerHTML = `✨ 「<strong>${q.char}</strong>」字的聲旁是「<strong style="color:#00f5d4; font-size:1.5rem;">${q.radical}</strong>」（配詞：${q.word}）`;
+    speakCantonese(`聲旁係，${q.radical}`);
+  }
+
+  function ratePhase1(isCorrect) {
+    if (isCorrect) {
+      p1Score++;
+      playArcadeSound('correct');
+    } else {
+      playArcadeSound('wrong');
+    }
+    p1Index++;
+    if (p1Index >= QUESTIONS_PER_PHASE) {
+      showPhaseSummary("第一關：圈出字中的聲旁", p1Score, QUESTIONS_PER_PHASE);
+    } else {
+      loadPhase1Question();
+    }
+  }
+
+  // ============================================================================
+  // 5. 第二關：聽音辨字 (Option A 多選同音字)
+  // ============================================================================
+  let p2Questions = [];
+  let p2Index = 0;
+  let p2Score = 0;
+  let p2CurrentChoices = [];
+  let p2SelectedIndices = new Set();
+  let p2Locked = false;
+
+  function initPhase2() {
+    p2Questions = shuffleArray(WORD_BANK).slice(0, QUESTIONS_PER_PHASE);
+    p2Index = 0;
+    p2Score = 0;
+    loadPhase2Question();
+  }
+
+  function loadPhase2Question() {
+    p2Locked = false;
+    p2SelectedIndices.clear();
+    const target = p2Questions[p2Index];
+
+    document.getElementById('p2-progress').textContent = `進度：${p2Index + 1} / ${QUESTIONS_PER_PHASE}`;
+    document.getElementById('p2-score').textContent = `得分：${p2Score}`;
+    document.getElementById('p2-feedback').textContent = "請選擇所有符合這個讀音的字，然後按「✅ 確定提交」。";
+    document.getElementById('p2-feedback').style.color = "var(--text-muted)";
+    document.getElementById('p2-submit-btn').style.display = "inline-flex";
+    document.getElementById('p2-next-btn').style.display = "none";
+
+    // 組合 4 個選項：1 目標字 + 2 同聲旁家族字（若該家族不足 3 字則由其他家族補齊） + 1 其他聲旁家族字
+    const sameFamilyPool = shuffleArray(WORD_BANK.filter(w => w.radical === target.radical && w.char !== target.char));
+    const sameFamilyPicks = sameFamilyPool.slice(0, 2);
+
+    const pickedChars = new Set([target.char, ...sameFamilyPicks.map(x => x.char)]);
+    const diffFamilyPool = shuffleArray(WORD_BANK.filter(w => w.radical !== target.radical && !pickedChars.has(w.char)));
+    const neededFromDiff = 4 - (1 + sameFamilyPicks.length);
+    const diffFamilyPicks = diffFamilyPool.slice(0, neededFromDiff);
+
+    p2CurrentChoices = shuffleArray([target, ...sameFamilyPicks, ...diffFamilyPicks]);
+
+    renderPhase2Choices();
+    setTimeout(() => playPhase2TargetAudio(), 250);
+  }
+
+  function renderPhase2Choices() {
+    const container = document.getElementById('p2-choices');
+    container.innerHTML = '';
+    p2CurrentChoices.forEach((item, idx) => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-card' + (p2SelectedIndices.has(idx) ? ' selected' : '');
+      btn.id = `p2-choice-${idx}`;
+      btn.innerHTML = `<span>${item.char}</span>`;
+      btn.onclick = () => togglePhase2Choice(idx);
+      container.appendChild(btn);
+    });
+  }
+
+  function togglePhase2Choice(idx) {
+    if (p2Locked) return;
+    if (p2SelectedIndices.has(idx)) {
+      p2SelectedIndices.delete(idx);
+    } else {
+      p2SelectedIndices.add(idx);
+    }
+    renderPhase2Choices();
+  }
+
+  function playPhase2TargetAudio() {
+    const target = p2Questions[p2Index];
+    speakCantonese(target.char);
+  }
+
+  function submitPhase2() {
+    if (p2Locked) return;
+    if (p2SelectedIndices.size === 0) {
+      document.getElementById('p2-feedback').textContent = "⚠️ 請至少選擇 1 個字再按確定提交！";
+      document.getElementById('p2-feedback').style.color = "var(--neon-orange)";
+      return;
+    }
+
+    p2Locked = true;
+    const target = p2Questions[p2Index];
+    const targetSound = target.soundGroup;
+
+    let allCorrect = true;
+    const correctCharsList = [];
+
+    p2CurrentChoices.forEach((item, idx) => {
+      const cardEl = document.getElementById(`p2-choice-${idx}`);
+      const isSameSound = (item.soundGroup === targetSound);
+      const wasSelected = p2SelectedIndices.has(idx);
+
+      if (isSameSound) {
+        correctCharsList.push(item.char);
+        cardEl.classList.add('correct');
+      } else if (wasSelected) {
+        cardEl.classList.add('wrong');
+      }
+
+      if (isSameSound !== wasSelected) {
+        allCorrect = false;
+      }
+    });
+
+    const fb = document.getElementById('p2-feedback');
+    if (allCorrect) {
+      p2Score++;
+      playArcadeSound('correct');
+      document.getElementById('p2-score').textContent = `得分：${p2Score}`;
+      fb.innerHTML = `🎉 全中！同音的字包括：<strong>${correctCharsList.join('、')}</strong>`;
+      fb.style.color = "var(--neon-green)";
+    } else {
+      playArcadeSound('wrong');
+      fb.innerHTML = `💡 差一點點！同音的字有：<strong>${correctCharsList.join('、')}</strong>`;
+      fb.style.color = "var(--neon-yellow)";
+    }
+
+    document.getElementById('p2-submit-btn').style.display = "none";
+    document.getElementById('p2-next-btn').style.display = "inline-flex";
+  }
+
+  function nextPhase2Question() {
+    p2Index++;
+    if (p2Index >= QUESTIONS_PER_PHASE) {
+      showPhaseSummary("第二關：聽音辨字", p2Score, QUESTIONS_PER_PHASE);
+    } else {
+      loadPhase2Question();
+    }
+  }
+
+  // ============================================================================
+  // 6. 第三關：配詞挑戰 (無括號顯示目標字，選出配搭字，3 選 1)
+  // ============================================================================
+  let p3Questions = [];
+  let p3Index = 0;
+  let p3Score = 0;
+  let p3Locked = false;
+
+  function initPhase3() {
+    const validBank = getP3P4Bank();
+    p3Questions = shuffleArray(validBank).slice(0, QUESTIONS_PER_PHASE);
+    p3Index = 0;
+    p3Score = 0;
+    loadPhase3Question();
+  }
+
+  function loadPhase3Question() {
+    p3Locked = false;
+    const validBank = getP3P4Bank();
+    const target = p3Questions[p3Index];
+
+    document.getElementById('p3-progress').textContent = `進度：${p3Index + 1} / ${QUESTIONS_PER_PHASE}`;
+    document.getElementById('p3-score').textContent = `得分：${p3Score}`;
+    document.getElementById('p3-question-title').textContent = `哪一個字可以與「${target.char}」組成正確的詞語？`;
+
+    // 移除所有括號，直接以螢光黃色突顯目標字
+    const cleanTemplate = target.p3Template.replace(/\[|\]/g, '');
+    const highlightedHtml = cleanTemplate.replace(
+      target.char,
+      `<span class="highlight-target">${target.char}</span>`
+    );
+    document.getElementById('p3-word-template').innerHTML = highlightedHtml;
+    document.getElementById('p3-cartoon-box').innerHTML = renderCartoon(target.char);
+
+    document.getElementById('p3-feedback').textContent = "請點擊上方 3 個選項中正確的一個！";
+    document.getElementById('p3-feedback').style.color = "var(--text-muted)";
+    document.getElementById('p3-next-btn').style.display = "none";
+
+    // 3 個選項：1 正確配字 + 1 同聲旁家族另一個詞的配字 + 1 不同聲旁家族詞的配字
+    const sameFamilyPartners = shuffleArray(
+      validBank.filter(w => w.radical === target.radical && w.char !== target.char && w.p3Partner !== target.p3Partner)
+    );
+    const diffFamilyPartners = shuffleArray(
+      validBank.filter(w => w.radical !== target.radical && w.p3Partner !== target.p3Partner)
+    );
+
+    const distractorSame = sameFamilyPartners.length > 0 ? sameFamilyPartners[0].p3Partner : diffFamilyPartners[1].p3Partner;
+    const distractorDiff = diffFamilyPartners[0].p3Partner;
+
+    const choices = shuffleArray([
+      { text: target.p3Partner, isCorrect: true },
+      { text: distractorSame, isCorrect: false },
+      { text: distractorDiff, isCorrect: false }
+    ]);
+
+    const container = document.getElementById('p3-choices');
+    container.innerHTML = '';
+    choices.forEach((c) => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-card';
+      btn.textContent = c.text;
+      btn.onclick = () => selectPhase3Choice(btn, c, target, choices);
+      container.appendChild(btn);
+    });
+  }
+
+  function playPhase3WordAudio() {
+    const target = p3Questions[p3Index];
+    speakCantonese(target.word);
+  }
+
+  function selectPhase3Choice(clickedEl, choiceObj, target, allChoices) {
+    if (p3Locked) return;
+    p3Locked = true;
+
+    const cards = document.querySelectorAll('#p3-choices .choice-card');
+    cards.forEach((card, i) => {
+      if (allChoices[i].isCorrect) card.classList.add('correct');
+    });
+
+    const fb = document.getElementById('p3-feedback');
+    if (choiceObj.isCorrect) {
+      p3Score++;
+      playArcadeSound('correct');
+      document.getElementById('p3-score').textContent = `得分：${p3Score}`;
+      fb.innerHTML = `🎉 答對了！「<strong>${target.char}</strong>」配「<strong>${target.p3Partner}</strong>」組成「<strong>${target.word}</strong>」！`;
+      fb.style.color = "var(--neon-green)";
+    } else {
+      clickedEl.classList.add('wrong');
+      playArcadeSound('wrong');
+      fb.innerHTML = `💡 再記一記：正確答案是「<strong>${target.p3Partner}</strong>」，組成「<strong>${target.word}</strong>」。`;
+      fb.style.color = "var(--neon-yellow)";
+    }
+
+    document.getElementById('p3-word-template').innerHTML = `<span class="highlight-target">${target.word}</span>`;
+    speakCantonese(target.word);
+    document.getElementById('p3-next-btn').style.display = "inline-flex";
+  }
+
+  function nextPhase3Question() {
+    p3Index++;
+    if (p3Index >= QUESTIONS_PER_PHASE) {
+      showPhaseSummary("第三關：配詞挑戰", p3Score, QUESTIONS_PER_PHASE);
+    } else {
+      loadPhase3Question();
+    }
+  }
+
+  // ============================================================================
+  // 7. 第四關：句子填充 (4 個完整詞語選項單行排列：1 正確 + 2 同家族 + 1 異家族)
+  // ============================================================================
+  let p4Questions = [];
+  let p4Index = 0;
+  let p4Score = 0;
+  let p4Locked = false;
+
+  function initPhase4() {
+    const validBank = getP3P4Bank();
+    p4Questions = shuffleArray(validBank).slice(0, QUESTIONS_PER_PHASE);
+    p4Index = 0;
+    p4Score = 0;
+    loadPhase4Question();
+  }
+
+  function loadPhase4Question() {
+    p4Locked = false;
+    const validBank = getP3P4Bank();
+    const target = p4Questions[p4Index];
+
+    document.getElementById('p4-progress').textContent = `進度：${p4Index + 1} / ${QUESTIONS_PER_PHASE}`;
+    document.getElementById('p4-score').textContent = `得分：${p4Score}`;
+
+    const sentenceHtml = target.sentence.replace(/＿+/g, `<span class="sentence-blank" id="p4-blank-slot">？</span>`);
+    document.getElementById('p4-sentence').innerHTML = sentenceHtml;
+    document.getElementById('p4-cartoon-box').innerHTML = renderCartoon(target.char);
+
+    document.getElementById('p4-feedback').textContent = "請選擇正確的詞語填入句子空格中。";
+    document.getElementById('p4-feedback').style.color = "var(--text-muted)";
+    document.getElementById('p4-next-btn').style.display = "none";
+
+    // 4 個選項：2 個同家族干擾詞（若該家族詞數不足則由異家族補齊）、1 個異家族干擾詞、1 個正確詞語
+    const sameFamilyWords = shuffleArray(validBank.filter(w => w.radical === target.radical && w.char !== target.char)).slice(0, 2);
+    const usedWords = new Set([target.word, ...sameFamilyWords.map(w => w.word)]);
+    const diffFamilyWords = shuffleArray(validBank.filter(w => w.radical !== target.radical && !usedWords.has(w.word))).slice(0, 4 - (1 + sameFamilyWords.length));
+
+    const choices = shuffleArray([
+      { word: target.word, isCorrect: true },
+      ...sameFamilyWords.map(w => ({ word: w.word, isCorrect: false })),
+      ...diffFamilyWords.map(w => ({ word: w.word, isCorrect: false }))
+    ]);
+
+    const container = document.getElementById('p4-choices');
+    container.innerHTML = '';
+    choices.forEach((c) => {
+      const btn = document.createElement('div');
+      btn.className = 'choice-card';
+      btn.style.fontSize = 'clamp(1.6rem, 3vw, 2.5rem)';
+      btn.textContent = c.word;
+      btn.onclick = () => selectPhase4Choice(btn, c, target, choices);
+      container.appendChild(btn);
+    });
+  }
+
+  function playPhase4SentenceAudio() {
+    const target = p4Questions[p4Index];
+    const fullSentence = target.sentence.replace(/＿+/g, target.word);
+    speakCantonese(fullSentence);
+  }
+
+  function selectPhase4Choice(clickedEl, choiceObj, target, allChoices) {
+    if (p4Locked) return;
+    p4Locked = true;
+
+    const cards = document.querySelectorAll('#p4-choices .choice-card');
+    cards.forEach((card, i) => {
+      if (allChoices[i].isCorrect) card.classList.add('correct');
+    });
+
+    const slot = document.getElementById('p4-blank-slot');
+    if (slot) slot.textContent = target.word;
+
+    const fb = document.getElementById('p4-feedback');
+    const fullSentence = target.sentence.replace(/＿+/g, target.word);
+
+    if (choiceObj.isCorrect) {
+      p4Score++;
+      playArcadeSound('correct');
+      document.getElementById('p4-score').textContent = `得分：${p4Score}`;
+      fb.innerHTML = `🎉 答對了！完整句子：「<strong>${fullSentence}</strong>」`;
+      fb.style.color = "var(--neon-green)";
+    } else {
+      clickedEl.classList.add('wrong');
+      playArcadeSound('wrong');
+      fb.innerHTML = `💡 正確詞語是「<strong>${target.word}</strong>」：「${fullSentence}」`;
+      fb.style.color = "var(--neon-yellow)";
+    }
+
+    speakCantonese(fullSentence);
+    document.getElementById('p4-next-btn').style.display = "inline-flex";
+  }
+
+  function nextPhase4Question() {
+    p4Index++;
+    if (p4Index >= QUESTIONS_PER_PHASE) {
+      showPhaseSummary("第四關：句子填充", p4Score, QUESTIONS_PER_PHASE);
+    } else {
+      loadPhase4Question();
+    }
+  }
+
+  // 啟動初始化
+  window.addEventListener('DOMContentLoaded', () => {
+    initHomePage();
+    setupCanvasEvents();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
+  });
+</script>
+
+</body>
+</html>
