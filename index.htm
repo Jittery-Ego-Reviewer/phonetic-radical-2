@@ -877,63 +877,115 @@
   }
 
   // ============================================================================
-  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句
+  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句（已按最新調校表更新發音）
   // ============================================================================
+  // ttsChar 用於校正瀏覽器內建廣東話 TTS 讀單字時的異讀偏差，確保發音完全符合調校後的粵拼
   const RADICAL_FAMILIES = [
-    { radical: "夸", examples: "誇、跨、垮" },
-    { radical: "闌", examples: "蘭、爛、欄、攔、斕、瀾" },
-    { radical: "交", examples: "皎、跤、較、校、咬、效、郊、狡、蛟、絞" },
-    { radical: "付", examples: "咐、附、符、府" },
-    { radical: "舍", examples: "舒、捨" },
-    { radical: "丁", examples: "盯、打、叮、訂、頂、亭、釘、汀" }
+    { radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", examples: "誇、跨、垮" },
+    { radical: "闌", soundGroup: "laan4", ttsChar: "蘭", examples: "蘭、爛、欄、攔、斕、瀾" },
+    { radical: "交", soundGroup: "gaau1", ttsChar: "交", examples: "皎、跤、較、校、咬、效、郊、狡、蛟、絞" },
+    { radical: "付", soundGroup: "fu6",   ttsChar: "附", examples: "咐、附、符、府" },
+    { radical: "舍", soundGroup: "se3",   ttsChar: "卸", examples: "舒、捨" },
+    { radical: "丁", soundGroup: "ding1", ttsChar: "叮", examples: "盯、打、叮、訂、頂、亭、釘、汀" }
   ];
 
   const WORD_BANK = [
-    // 1. 夸 家族
-    { char: "誇", radical: "夸", soundGroup: "kwaa1", word: "誇張", p3Prompt: "誇", p3Partner: "張", p3Template: "誇 ＿", sentence: "他說話總是十分＿＿，把小事說成大事。" },
-    { char: "跨", radical: "夸", soundGroup: "kwaa1", word: "跨欄", p3Prompt: "跨", p3Partner: "欄", p3Template: "跨 ＿", sentence: "運動員在跑道上飛快地＿＿。" },
-    { char: "垮", radical: "夸", soundGroup: "kwaa2", word: "垮下來", p3Prompt: "垮", p3Partner: "下來", p3Template: "垮 ＿＿", sentence: "舊木架承受不住重量，一下子＿＿＿了。" },
+    // 1. 夸 家族 (kwaa1)
+    { char: "誇", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "誇張", p3Prompt: "誇", p3Partner: "張", p3Template: "誇 ＿", sentence: "他說話總是十分＿＿，把小事說成大事。" },
+    { char: "跨", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "跨欄", p3Prompt: "跨", p3Partner: "欄", p3Template: "跨 ＿", sentence: "運動員在跑道上飛快地＿＿。" },
+    { char: "垮", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "垮下來", ttsWord: "誇下來", p3Prompt: "垮", p3Partner: "下來", p3Template: "垮 ＿＿", sentence: "舊木架承受不住重量，一下子＿＿＿了。" },
 
-    // 2. 闌 家族
-    { char: "蘭", radical: "闌", soundGroup: "laan4", word: "蘭花", p3Prompt: "蘭", p3Partner: "花", p3Template: "蘭 ＿", sentence: "媽媽在花盆裡種了一棵清香的＿＿。" },
-    { char: "爛", radical: "闌", soundGroup: "laan6", word: "破爛", p3Prompt: "爛", p3Partner: "破", p3Template: "＿ 爛", sentence: "這件舊衣服已經穿得很＿＿了。" },
-    { char: "欄", radical: "闌", soundGroup: "laan4", word: "欄杆", p3Prompt: "欄", p3Partner: "杆", p3Template: "欄 ＿", sentence: "過馬路時，千萬不要攀爬路邊的＿＿。" },
-    { char: "攔", radical: "闌", soundGroup: "laan4", word: "阻攔", p3Prompt: "攔", p3Partner: "阻", p3Template: "＿ 攔", sentence: "保安員在門口＿＿陌生人進入大廈。" },
-    { char: "斕", radical: "闌", soundGroup: "laan4", word: "五彩斑斕", p3Prompt: "斕", p3Partner: "五彩斑", p3Template: "＿＿＿ 斕", sentence: "花園裡開滿了＿＿＿＿的鮮花。" },
-    { char: "瀾", radical: "闌", soundGroup: "laan4", word: "波瀾", p3Prompt: "瀾", p3Partner: "波", p3Template: "＿ 瀾", sentence: "微風吹過，平靜的湖面泛起了陣陣＿＿。" },
+    // 2. 闌 家族 (laan4)
+    { char: "蘭", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "蘭花", p3Prompt: "蘭", p3Partner: "花", p3Template: "蘭 ＿", sentence: "媽媽在花盆裡種了一棵清香的＿＿。" },
+    { char: "爛", radical: "闌", soundGroup: "laan6", ttsChar: "爛", word: "破爛", p3Prompt: "爛", p3Partner: "破", p3Template: "＿ 爛", sentence: "這件舊衣服已經穿得很＿＿了。" },
+    { char: "欄", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "欄杆", p3Prompt: "欄", p3Partner: "杆", p3Template: "欄 ＿", sentence: "過馬路時，千萬不要攀爬路邊的＿＿。" },
+    { char: "攔", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "阻攔", p3Prompt: "攔", p3Partner: "阻", p3Template: "＿ 攔", sentence: "保安員在門口＿＿陌生人進入大廈。" },
+    { char: "斕", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "五彩斑斕", p3Prompt: "斕", p3Partner: "五彩斑", p3Template: "＿＿＿ 斕", sentence: "花園裡開滿了＿＿＿＿的鮮花。" },
+    { char: "瀾", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "波瀾", p3Prompt: "瀾", p3Partner: "波", p3Template: "＿ 瀾", sentence: "微風吹過，平靜的湖面泛起了陣陣＿＿。" },
 
-    // 3. 交 家族
-    { char: "皎", radical: "交", soundGroup: "gaau2", word: "皎潔", p3Prompt: "皎", p3Partner: "潔", p3Template: "皎 ＿", sentence: "中秋節的晚上，天空掛着一輪＿＿的明月。" },
-    { char: "跤", radical: "交", soundGroup: "gaau1", word: "摔跤", p3Prompt: "跤", p3Partner: "摔", p3Template: "＿ 跤", sentence: "地面很濕滑，弟弟不小心＿＿了。" },
-    { char: "較", radical: "交", soundGroup: "gaau3", word: "比較", p3Prompt: "較", p3Partner: "比", p3Template: "＿ 較", sentence: "買東西前，我們可以先＿＿不同店舖的價錢。" },
-    { char: "校", radical: "交", soundGroup: "haau6", word: "學校", p3Prompt: "校", p3Partner: "學", p3Template: "＿ 校", sentence: "我們每天早上八時回到＿＿上課。" },
-    { char: "咬", radical: "交", soundGroup: "ngaau5", word: "咬住", p3Prompt: "咬", p3Partner: "住", p3Template: "咬 ＿", sentence: "小狗用嘴巴緊緊＿＿玩具球。" },
-    { char: "效", radical: "交", soundGroup: "haau6", word: "效果", p3Prompt: "效", p3Partner: "果", p3Template: "效 ＿", sentence: "吃了醫生開的感冒藥後，治療＿＿很好。" },
-    { char: "郊", radical: "交", soundGroup: "gaau1", word: "郊外", p3Prompt: "郊", p3Partner: "外", p3Template: "郊 ＿", sentence: "放假時，我們一家人去＿＿呼吸新鮮空氣。" },
-    { char: "狡", radical: "交", soundGroup: "gaau2", word: "狡猾", p3Prompt: "狡", p3Partner: "猾", p3Template: "狡 ＿", sentence: "故事裡的狐狸非常＿＿，常常欺騙小動物。" },
-    { char: "蛟", radical: "交", soundGroup: "gaau1", word: "蛟龍", p3Prompt: "蛟", p3Partner: "龍", p3Template: "蛟 ＿", sentence: "傳說中的＿＿能夠在水裡呼風喚雨。" },
-    { char: "絞", radical: "交", soundGroup: "gaau2", word: "絞痛", p3Prompt: "絞", p3Partner: "痛", p3Template: "絞 ＿", sentence: "他吃了不乾淨的食物，肚子一陣陣＿＿。" },
+    // 3. 交 家族 (gaau1)
+    { char: "皎", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "皎潔", ttsWord: "搞潔", p3Prompt: "皎", p3Partner: "潔", p3Template: "皎 ＿", sentence: "中秋節的晚上，天空掛着一輪＿＿的明月。" },
+    { char: "跤", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "摔跤", p3Prompt: "跤", p3Partner: "摔", p3Template: "＿ 跤", sentence: "地面很濕滑，弟弟不小心＿＿了。" },
+    { char: "較", radical: "交", soundGroup: "gaau3", ttsChar: "教", word: "比較", p3Prompt: "較", p3Partner: "比", p3Template: "＿ 較", sentence: "買東西前，我們可以先＿＿不同店舖的價錢。" },
+    { char: "校", radical: "交", soundGroup: "gaau3/haau6", ttsChar: "效", word: "學校", p3Prompt: "校", p3Partner: "學", p3Template: "＿ 校", sentence: "我們每天早上八時回到＿＿上課。" },
+    { char: "咬", radical: "交", soundGroup: "ngaau5", ttsChar: "咬", word: "咬住", p3Prompt: "咬", p3Partner: "住", p3Template: "咬 ＿", sentence: "小狗用嘴巴緊緊＿＿玩具球。" },
+    { char: "效", radical: "交", soundGroup: "haau6", ttsChar: "效", word: "效果", p3Prompt: "效", p3Partner: "果", p3Template: "效 ＿", sentence: "吃了醫生開的感冒藥後，治療＿＿很好。" },
+    { char: "郊", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "郊外", p3Prompt: "郊", p3Partner: "外", p3Template: "郊 ＿", sentence: "放假時，我們一家人去＿＿呼吸新鮮空氣。" },
+    { char: "狡", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "狡猾", p3Prompt: "狡", p3Partner: "猾", p3Template: "狡 ＿", sentence: "故事裡的狐狸非常＿＿，常常欺騙小動物。" },
+    { char: "蛟", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "蛟龍", p3Prompt: "蛟", p3Partner: "龍", p3Template: "蛟 ＿", sentence: "傳說中的＿＿能夠在水裡呼風喚雨。" },
+    { char: "絞", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "絞痛", p3Prompt: "絞", p3Partner: "痛", p3Template: "絞 ＿", sentence: "他吃了不乾淨的食物，肚子一陣陣＿＿。" },
 
-    // 4. 付 家族
-    { char: "咐", radical: "付", soundGroup: "fu3", word: "吩咐", p3Prompt: "咐", p3Partner: "吩", p3Template: "＿ 咐", sentence: "我按照老師的＿＿，把作業交給班長。" },
-    { char: "附", radical: "付", soundGroup: "fu6", word: "附近", p3Prompt: "附", p3Partner: "近", p3Template: "附 ＿", sentence: "我家＿＿有一間大型超級市場。" },
-    { char: "符", radical: "付", soundGroup: "fu4", word: "符合", p3Prompt: "符", p3Partner: "合", p3Template: "符 ＿", sentence: "他的身高＿＿參加籃球隊的要求。" },
-    { char: "府", radical: "付", soundGroup: "fu2", word: "政府", p3Prompt: "府", p3Partner: "政", p3Template: "＿ 府", sentence: "＿＿在社區興建了很多體育館和公園。" },
+    // 4. 付 家族 (fu6)
+    { char: "咐", radical: "付", soundGroup: "fu3", ttsChar: "富", word: "吩咐", p3Prompt: "咐", p3Partner: "吩", p3Template: "＿ 咐", sentence: "我按照老師的＿＿，把作業交給班長。" },
+    { char: "附", radical: "付", soundGroup: "fu6", ttsChar: "附", word: "附近", p3Prompt: "附", p3Partner: "近", p3Template: "附 ＿", sentence: "我家＿＿有一間大型超級市場。" },
+    { char: "符", radical: "付", soundGroup: "fu4", ttsChar: "扶", word: "符合", p3Prompt: "符", p3Partner: "合", p3Template: "符 ＿", sentence: "他的身高＿＿參加籃球隊的要求。" },
+    { char: "府", radical: "付", soundGroup: "fu2", ttsChar: "苦", word: "政府", p3Prompt: "府", p3Partner: "政", p3Template: "＿ 府", sentence: "＿＿在社區興建了很多體育館和公園。" },
 
-    // 5. 舍 家族
-    { char: "舒", radical: "舍", soundGroup: "syu1", word: "舒服", p3Prompt: "舒", p3Partner: "服", p3Template: "舒 ＿", sentence: "這張沙發軟綿綿的，坐上去覺得很＿＿。" },
-    { char: "捨", radical: "舍", soundGroup: "se2", word: "不捨", p3Prompt: "捨", p3Partner: "不", p3Template: "＿ 捨", sentence: "畢業禮結束時，同學們都依依＿＿地道別。" },
+    // 5. 舍 家族 (se3)
+    { char: "舒", radical: "舍", soundGroup: "syu1", ttsChar: "書", word: "舒服", p3Prompt: "舒", p3Partner: "服", p3Template: "舒 ＿", sentence: "這張沙發軟綿綿的，坐上去覺得很＿＿。" },
+    { char: "捨", radical: "舍", soundGroup: "se2", ttsChar: "寫", word: "不捨", p3Prompt: "捨", p3Partner: "不", p3Template: "＿ 捨", sentence: "畢業禮結束時，同學們都依依＿＿地道別。" },
 
-    // 6. 丁 家族
-    { char: "盯", radical: "丁", soundGroup: "ding1", word: "盯着", p3Prompt: "盯", p3Partner: "着", p3Template: "盯 ＿", sentence: "小貓目不轉睛地＿＿魚缸裡的金魚。" },
-    { char: "打", radical: "丁", soundGroup: "daa2", word: "打開", p3Prompt: "打", p3Partner: "開", p3Template: "打 ＿", sentence: "課室裡很悶熱，請幫我＿＿窗戶。" },
-    { char: "叮", radical: "丁", soundGroup: "ding1", word: "叮囑", p3Prompt: "叮", p3Partner: "囑", p3Template: "叮 ＿", sentence: "出門前，媽媽再三＿＿我要帶雨傘。" },
-    { char: "訂", radical: "丁", soundGroup: "ding6", word: "訂購", p3Prompt: "訂", p3Partner: "購", p3Template: "訂 ＿", sentence: "爸爸在網上＿＿了一部新的吸塵機。" },
-    { char: "頂", radical: "丁", soundGroup: "ding2", word: "山頂", p3Prompt: "頂", p3Partner: "山", p3Template: "＿ 頂", sentence: "我們努力行了兩個小時，終於到達＿＿了。" },
-    { char: "亭", radical: "丁", soundGroup: "ting4", word: "涼亭", p3Prompt: "亭", p3Partner: "涼", p3Template: "＿ 亭", sentence: "下雨了，行人紛紛跑進公園的＿＿避雨。" },
-    { char: "釘", radical: "丁", soundGroup: "deng1", word: "鐵釘", p3Prompt: "釘", p3Partner: "鐵", p3Template: "＿ 釘", sentence: "工人用錘子把＿＿打進木板裡。" },
-    { char: "汀", radical: "丁", soundGroup: "ting1", word: "汀九橋", p3Prompt: "汀", p3Partner: "九橋", p3Template: "汀 ＿＿", sentence: "巴士駛過宏偉的＿＿＿，橋下的海景很美。" }
+    // 6. 丁 家族 (ding1)
+    { char: "盯", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "盯着", p3Prompt: "盯", p3Partner: "着", p3Template: "盯 ＿", sentence: "小貓目不轉睛地＿＿魚缸裡的金魚。" },
+    { char: "打", radical: "丁", soundGroup: "daa1/daa2", ttsChar: "打", word: "打開", p3Prompt: "打", p3Partner: "開", p3Template: "打 ＿", sentence: "課室裡很悶熱，請幫我＿＿窗戶。" },
+    { char: "叮", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "叮囑", p3Prompt: "叮", p3Partner: "囑", p3Template: "叮 ＿", sentence: "出門前，媽媽再三＿＿我要帶雨傘。" },
+    { char: "訂", radical: "丁", soundGroup: "ding6", ttsChar: "定", word: "訂購", p3Prompt: "訂", p3Partner: "購", p3Template: "訂 ＿", sentence: "爸爸在網上＿＿了一部新的吸塵機。" },
+    { char: "頂", radical: "丁", soundGroup: "ding2", ttsChar: "頂", word: "山頂", p3Prompt: "頂", p3Partner: "山", p3Template: "＿ 頂", sentence: "我們努力行了兩個小時，終於到達＿＿了。" },
+    { char: "亭", radical: "丁", soundGroup: "ting4", ttsChar: "停", word: "涼亭", p3Prompt: "亭", p3Partner: "涼", p3Template: "＿ 亭", sentence: "下雨了，行人紛紛跑進公園的＿＿避雨。" },
+    { char: "釘", radical: "丁", soundGroup: "deng1", ttsChar: "釘", word: "鐵釘", p3Prompt: "釘", p3Partner: "鐵", p3Template: "＿ 釘", sentence: "工人用錘子把＿＿打進木板裡。" },
+    { char: "汀", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "汀九橋", ttsWord: "叮九橋", p3Prompt: "汀", p3Partner: "九橋", p3Template: "汀 ＿＿", sentence: "巴士駛過宏偉的＿＿＿，橋下的海景很美。" }
   ];
+
+  // 輔助函數：取得校正後的單字或詞語 TTS 發音文本
+  function getCharTTS(item) {
+    return item.ttsChar || item.char;
+  }
+
+  function getWordTTS(item) {
+    return item.ttsWord || item.word;
+  }
+
+  function getRadicalTTS(radicalChar) {
+    const found = RADICAL_FAMILIES.find(r => r.radical === radicalChar);
+    return found ? (found.ttsChar || found.radical) : radicalChar;
+  }
+
+  // 根據粵拼代碼返回準確的廣東話 TTS 單字（供第二關播放目標音）
+  const SOUND_CODE_TO_TTS = {
+    "kwaa1": "誇",
+    "laan4": "蘭",
+    "laan6": "爛",
+    "gaau1": "交",
+    "gaau2": "搞",
+    "gaau3": "教",
+    "haau6": "效",
+    "ngaau5": "咬",
+    "fu2": "苦",
+    "fu3": "富",
+    "fu4": "扶",
+    "fu6": "附",
+    "se2": "寫",
+    "se3": "卸",
+    "syu1": "書",
+    "ding1": "叮",
+    "ding2": "頂",
+    "ding6": "定",
+    "ting4": "停",
+    "deng1": "釘",
+    "daa1": "打一打嘅打",
+    "daa2": "打"
+  };
+
+  // 解析 soundGroup（支援像 "gaau3/haau6" 或 "daa1/daa2" 的多音字）
+  function parseSoundCodes(soundGroupStr) {
+    return soundGroupStr.split('/').map(s => s.trim()).filter(Boolean);
+  }
+
+  function hasMatchingSound(itemSoundGroup, targetSoundCode) {
+    const itemCodes = parseSoundCodes(itemSoundGroup);
+    const targetCodes = parseSoundCodes(targetSoundCode);
+    return itemCodes.some(c => targetCodes.includes(c));
+  }
 
   const QUESTIONS_PER_PHASE = 10;
 
@@ -1044,9 +1096,10 @@
     RADICAL_FAMILIES.forEach(item => {
       const card = document.createElement('div');
       card.className = 'radical-card';
+      const spokenText = item.ttsChar || item.radical;
       card.innerHTML = `
         <div class="radical-char">${item.radical}</div>
-        <button class="arcade-btn btn-pink" style="width:100%;" onclick="speakCantonese('${item.radical}')">
+        <button class="arcade-btn btn-pink" style="width:100%;" onclick="speakCantonese('${spokenText}')">
           🔊 聽讀音
         </button>
         <div class="radical-family-list">
@@ -1191,14 +1244,14 @@
 
   function playCurrentP1Audio() {
     const q = p1Questions[p1Index];
-    speakCantonese(`${q.char}，${q.word}`);
+    speakCantonese(`${getCharTTS(q)}，${getWordTTS(q)}`);
   }
 
   function toggleP1Hint() {
     const q = p1Questions[p1Index];
     const hintBox = document.getElementById('p1-hint-box');
     hintBox.innerHTML = `✨ 「<strong>${q.char}</strong>」字的聲旁是「<strong style="color:#00f5d4; font-size:1.5rem;">${q.radical}</strong>」（配詞：${q.word}）`;
-    speakCantonese(`聲旁係，${q.radical}`);
+    speakCantonese(`聲旁係，${getRadicalTTS(q.radical)}`);
   }
 
   function ratePhase1(isCorrect) {
@@ -1217,12 +1270,13 @@
   }
 
   // ============================================================================
-  // 5. 第二關：聽音辨字 (Option A 多選同音字)
+  // 5. 第二關：聽音辨字 (Option A 多選同音字，支援一字多音及精準 TTS 替代發音)
   // ============================================================================
   let p2Questions = [];
   let p2Index = 0;
   let p2Score = 0;
   let p2CurrentChoices = [];
+  let p2TargetActiveSound = ""; // 單一題目的目標粵拼代碼（例如校抽中 gaau3 或 haau6）
   let p2SelectedIndices = new Set();
   let p2Locked = false;
 
@@ -1237,6 +1291,10 @@
     p2Locked = false;
     p2SelectedIndices.clear();
     const target = p2Questions[p2Index];
+
+    // 若目標字有多個讀音（如 校 gaau3/haau6），在詞語「學校」中主要為最後一個或隨機抽選其中一個讀音測試
+    const targetCodes = parseSoundCodes(target.soundGroup);
+    p2TargetActiveSound = targetCodes[targetCodes.length - 1];
 
     document.getElementById('p2-progress').textContent = `進度：${p2Index + 1} / ${QUESTIONS_PER_PHASE}`;
     document.getElementById('p2-score').textContent = `得分：${p2Score}`;
@@ -1285,7 +1343,8 @@
 
   function playPhase2TargetAudio() {
     const target = p2Questions[p2Index];
-    speakCantonese(target.char);
+    const ttsText = SOUND_CODE_TO_TTS[p2TargetActiveSound] || getCharTTS(target);
+    speakCantonese(ttsText);
   }
 
   function submitPhase2() {
@@ -1297,15 +1356,12 @@
     }
 
     p2Locked = true;
-    const target = p2Questions[p2Index];
-    const targetSound = target.soundGroup;
-
     let allCorrect = true;
     const correctCharsList = [];
 
     p2CurrentChoices.forEach((item, idx) => {
       const cardEl = document.getElementById(`p2-choice-${idx}`);
-      const isSameSound = (item.soundGroup === targetSound);
+      const isSameSound = hasMatchingSound(item.soundGroup, p2TargetActiveSound);
       const wasSelected = p2SelectedIndices.has(idx);
 
       if (isSameSound) {
@@ -1414,7 +1470,7 @@
 
   function playPhase3WordAudio() {
     const target = p3Questions[p3Index];
-    speakCantonese(target.word);
+    speakCantonese(getWordTTS(target));
   }
 
   function selectPhase3Choice(clickedEl, choiceObj, target, allChoices) {
@@ -1441,7 +1497,7 @@
     }
 
     document.getElementById('p3-word-template').innerHTML = `<span class="highlight-target">${target.word}</span>`;
-    speakCantonese(target.word);
+    speakCantonese(getWordTTS(target));
     document.getElementById('p3-next-btn').style.display = "inline-flex";
   }
 
@@ -1511,8 +1567,8 @@
 
   function playPhase4SentenceAudio() {
     const target = p4Questions[p4Index];
-    const fullSentence = target.sentence.replace(/＿+/g, target.word);
-    speakCantonese(fullSentence);
+    const spokenSentence = target.sentence.replace(/＿+/g, getWordTTS(target));
+    speakCantonese(spokenSentence);
   }
 
   function selectPhase4Choice(clickedEl, choiceObj, target, allChoices) {
@@ -1529,6 +1585,7 @@
 
     const fb = document.getElementById('p4-feedback');
     const fullSentence = target.sentence.replace(/＿+/g, target.word);
+    const spokenSentence = target.sentence.replace(/＿+/g, getWordTTS(target));
 
     if (choiceObj.isCorrect) {
       p4Score++;
@@ -1543,7 +1600,7 @@
       fb.style.color = "var(--neon-yellow)";
     }
 
-    speakCantonese(fullSentence);
+    speakCantonese(spokenSentence);
     document.getElementById('p4-next-btn').style.display = "inline-flex";
   }
 
