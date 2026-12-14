@@ -387,7 +387,7 @@
 
     .p1-tools-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
@@ -431,7 +431,7 @@
       background: #121633;
       border: 3px solid var(--neon-yellow);
       border-radius: 16px;
-      padding: 12px 24px;
+      padding: 14px 24px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -441,24 +441,17 @@
       flex-shrink: 0;
     }
 
-    .big-audio-btn {
-      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
-      padding: 12px 28px;
-      border-radius: 50px;
-      background: var(--neon-pink);
-      color: #ffffff;
-      border: 3px solid #ffffff;
-      box-shadow: 0 5px 0 #9e0b46;
-      cursor: pointer;
-      font-weight: 900;
+    .teacher-cue-badge {
+      background: #232952;
+      border: 2px dashed var(--neon-cyan);
+      color: var(--neon-yellow);
+      padding: 8px 18px;
+      border-radius: 12px;
+      font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .big-audio-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #9e0b46;
+      gap: 12px;
     }
 
     /* 選項列：4 個選項強制單行排列（1 列 4 格） */
@@ -641,7 +634,7 @@
       <p>認識以下 6 個聲旁及其家族字，然後選擇下方關卡開始挑戰！</p>
     </div>
 
-    <!-- 6 個聲旁卡片單行排列（無聲旁讀音按鈕） -->
+    <!-- 6 個聲旁卡片單行排列 -->
     <div class="radical-grid" id="home-radical-grid"></div>
 
     <!-- 4 個關卡按鈕單行排列 -->
@@ -651,8 +644,8 @@
         <span class="sub">用畫筆圈出字中的聲旁部件</span>
       </button>
       <button class="arcade-btn btn-green phase-launch-btn" onclick="startPhase(2)">
-        <span>🎧 第二關：聽音辨字</span>
-        <span class="sub">聽讀音，選出所有同音的字</span>
+        <span>👂 第二關：聽音辨字</span>
+        <span class="sub">聽老師讀音，選出所有同音的字</span>
       </button>
       <button class="arcade-btn btn-orange phase-launch-btn" onclick="startPhase(3)">
         <span>🧩 第三關：配詞挑戰</span>
@@ -685,20 +678,18 @@
         <canvas id="drawingCanvas"></canvas>
       </div>
 
-      <!-- 右側：卡通圖案 + 工具按鈕 + 自我評分 -->
+      <!-- 右側：卡通圖案 + 工具按鈕 + 自我評分（無語音按鈕） -->
       <div class="p1-side-panel">
         <div class="p1-word-header">
           <div class="cartoon-figure" id="p1-cartoon-box"></div>
           <div class="p1-word-info">
             <div class="p1-word-title" id="p1-word-label">詞語：誇張</div>
-            <button class="arcade-btn" onclick="playCurrentP1Audio()">🔊 聽單字與詞語讀音</button>
           </div>
         </div>
 
         <div class="p1-tools-row">
           <button class="arcade-btn btn-orange" onclick="clearCanvas()">🧹 清除重畫</button>
           <button class="arcade-btn" onclick="toggleP1Hint()">💡 顯示聲旁答案</button>
-          <button class="arcade-btn" onclick="playCurrentP1Audio()">🔁 重聽讀音</button>
         </div>
 
         <div class="hint-box" id="p1-hint-box">
@@ -723,19 +714,20 @@
   <!-- ==================== PHASE 2: MATCHING PRONUNCIATION ==================== -->
   <section id="screen-p2" class="screen">
     <div class="phase-status-bar">
-      <span class="badge-cyan">🎧 第二關：聽音辨字（可多選）</span>
+      <span class="badge-cyan">👂 第二關：聽音辨字（可多選）</span>
       <span id="p2-progress">進度：1 / 10</span>
       <span class="badge-yellow" id="p2-score">得分：0</span>
     </div>
 
     <div class="instruction-banner">
-      <h2>仔細聽讀音，選出下面所有符合這個讀音的字！（可能有多於 1 個）</h2>
+      <h2>請仔細聽老師朗讀目標字音，選出下面所有符合這個讀音的字！（可能有多於 1 個）</h2>
     </div>
 
     <div class="prompt-stage">
-      <button class="big-audio-btn" onclick="playPhase2TargetAudio()">
-        🔊 點擊播放目標讀音
-      </button>
+      <div class="teacher-cue-badge">
+        <button class="arcade-btn" onclick="togglePhase2TeacherCue()">👩‍🏫 顯示／隱藏教師朗讀提示</button>
+        <span id="p2-teacher-cue-text" style="display:none; color:var(--neon-cyan);">請老師朗讀：「誇張」的讀音</span>
+      </div>
       <div style="color: var(--neon-yellow); font-size: 1.05rem; font-weight: 700;">
         💡 點擊下方字卡可選取或取消選取，選好全部同音字後按右下角「✅ 確定提交」！
       </div>
@@ -768,10 +760,7 @@
     <div class="prompt-stage">
       <div class="prompt-with-cartoon">
         <div class="cartoon-figure" id="p3-cartoon-box"></div>
-        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
-          <div class="word-stem-display" id="p3-word-template">誇 ＿</div>
-          <button class="arcade-btn btn-pink" onclick="playPhase3WordAudio()">🔊 聽目標詞語讀音</button>
-        </div>
+        <div class="word-stem-display" id="p3-word-template">誇 ＿</div>
       </div>
     </div>
 
@@ -799,10 +788,7 @@
     <div class="prompt-stage">
       <div class="prompt-with-cartoon">
         <div class="cartoon-figure" id="p4-cartoon-box"></div>
-        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
-          <div class="sentence-display" id="p4-sentence">他說話總是十分＿＿，把小事說成大事。</div>
-          <button class="arcade-btn btn-pink" onclick="playPhase4SentenceAudio()">🔊 聽完整句子讀音</button>
-        </div>
+        <div class="sentence-display" id="p4-sentence">他說話總是十分＿＿，把小事說成大事。</div>
       </div>
     </div>
 
@@ -834,7 +820,7 @@
 
 <script>
   // ============================================================================
-  // 0. 透明背景卡通插圖庫 (SVG, 無背景色, 對應新題庫 33 個詞語的意思)
+  // 0. 透明背景卡通插圖庫 (SVG, 無背景色, 對應 33 個詞語的意思)
   // ============================================================================
   const CARTOON_SVGS = {
     "誇": `<svg viewBox="0 0 120 120"><circle cx="42" cy="62" r="26" fill="#ffd166" stroke="#fff" stroke-width="3"/><circle cx="36" cy="54" r="4" fill="#1e293b"/><path d="M48 58 Q68 48 68 72 Q68 85 48 76 Z" fill="#ef476f" stroke="#fff" stroke-width="2"/><polygon points="68,55 106,36 106,86 68,72" fill="#00f5d4" stroke="#fff" stroke-width="3"/><path d="M108 42 L116 34 M110 60 L118 60 M108 78 L116 86" stroke="#ffe600" stroke-width="4" stroke-linecap="round"/></svg>`,
@@ -877,7 +863,7 @@
   }
 
   // ============================================================================
-  // 1. 遊戲資料庫：6 大聲旁家族（已移除所有聲旁讀音） & 33 個目標字詞與例句
+  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句（無電腦語音朗讀，由老師真人讀出）
   // ============================================================================
   const RADICAL_FAMILIES = [
     { radical: "夸", examples: "誇、跨、垮" },
@@ -888,87 +874,52 @@
     { radical: "丁", examples: "盯、打、叮、訂、頂、亭、釘、汀" }
   ];
 
-  // ttsChar 用於校正瀏覽器內建廣東話 TTS 讀家族單字時的異讀偏差，確保發音完全符合調校後的粵拼
   const WORD_BANK = [
     // 1. 夸 家族
-    { char: "誇", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "誇張", p3Prompt: "誇", p3Partner: "張", p3Template: "誇 ＿", sentence: "他說話總是十分＿＿，把小事說成大事。" },
-    { char: "跨", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "跨欄", p3Prompt: "跨", p3Partner: "欄", p3Template: "跨 ＿", sentence: "運動員在跑道上飛快地＿＿。" },
-    { char: "垮", radical: "夸", soundGroup: "kwaa1", ttsChar: "誇", word: "垮下來", ttsWord: "誇下來", p3Prompt: "垮", p3Partner: "下來", p3Template: "垮 ＿＿", sentence: "舊木架承受不住重量，一下子＿＿＿了。" },
+    { char: "誇", radical: "夸", soundGroup: "kwaa1", word: "誇張", p3Prompt: "誇", p3Partner: "張", p3Template: "誇 ＿", sentence: "他說話總是十分＿＿，把小事說成大事。" },
+    { char: "跨", radical: "夸", soundGroup: "kwaa1", word: "跨欄", p3Prompt: "跨", p3Partner: "欄", p3Template: "跨 ＿", sentence: "運動員在跑道上飛快地＿＿。" },
+    { char: "垮", radical: "夸", soundGroup: "kwaa1", word: "垮下來", p3Prompt: "垮", p3Partner: "下來", p3Template: "垮 ＿＿", sentence: "舊木架承受不住重量，一下子＿＿＿了。" },
 
     // 2. 闌 家族
-    { char: "蘭", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "蘭花", p3Prompt: "蘭", p3Partner: "花", p3Template: "蘭 ＿", sentence: "媽媽在花盆裡種了一棵清香的＿＿。" },
-    { char: "爛", radical: "闌", soundGroup: "laan6", ttsChar: "爛", word: "破爛", p3Prompt: "爛", p3Partner: "破", p3Template: "＿ 爛", sentence: "這件舊衣服已經穿得很＿＿了。" },
-    { char: "欄", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "欄杆", p3Prompt: "欄", p3Partner: "杆", p3Template: "欄 ＿", sentence: "過馬路時，千萬不要攀爬路邊的＿＿。" },
-    { char: "攔", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "阻攔", p3Prompt: "攔", p3Partner: "阻", p3Template: "＿ 攔", sentence: "保安員在門口＿＿陌生人進入大廈。" },
-    { char: "斕", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "五彩斑斕", p3Prompt: "斕", p3Partner: "五彩斑", p3Template: "＿＿＿ 斕", sentence: "花園裡開滿了＿＿＿＿的鮮花。" },
-    { char: "瀾", radical: "闌", soundGroup: "laan4", ttsChar: "蘭", word: "波瀾", p3Prompt: "瀾", p3Partner: "波", p3Template: "＿ 瀾", sentence: "微風吹過，平靜的湖面泛起了陣陣＿＿。" },
+    { char: "蘭", radical: "闌", soundGroup: "laan4", word: "蘭花", p3Prompt: "蘭", p3Partner: "花", p3Template: "蘭 ＿", sentence: "媽媽在花盆裡種了一棵清香的＿＿。" },
+    { char: "爛", radical: "闌", soundGroup: "laan6", word: "破爛", p3Prompt: "爛", p3Partner: "破", p3Template: "＿ 爛", sentence: "這件舊衣服已經穿得很＿＿了。" },
+    { char: "欄", radical: "闌", soundGroup: "laan4", word: "欄杆", p3Prompt: "欄", p3Partner: "杆", p3Template: "欄 ＿", sentence: "過馬路時，千萬不要攀爬路邊的＿＿。" },
+    { char: "攔", radical: "闌", soundGroup: "laan4", word: "阻攔", p3Prompt: "攔", p3Partner: "阻", p3Template: "＿ 攔", sentence: "保安員在門口＿＿陌生人進入大廈。" },
+    { char: "斕", radical: "闌", soundGroup: "laan4", word: "五彩斑斕", p3Prompt: "斕", p3Partner: "五彩斑", p3Template: "＿＿＿ 斕", sentence: "花園裡開滿了＿＿＿＿的鮮花。" },
+    { char: "瀾", radical: "闌", soundGroup: "laan4", word: "波瀾", p3Prompt: "瀾", p3Partner: "波", p3Template: "＿ 瀾", sentence: "微風吹過，平靜的湖面泛起了陣陣＿＿。" },
 
     // 3. 交 家族
-    { char: "皎", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "皎潔", ttsWord: "搞潔", p3Prompt: "皎", p3Partner: "潔", p3Template: "皎 ＿", sentence: "中秋節的晚上，天空掛着一輪＿＿的明月。" },
-    { char: "跤", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "摔跤", p3Prompt: "跤", p3Partner: "摔", p3Template: "＿ 跤", sentence: "地面很濕滑，弟弟不小心＿＿了。" },
-    { char: "較", radical: "交", soundGroup: "gaau3", ttsChar: "教", word: "比較", p3Prompt: "較", p3Partner: "比", p3Template: "＿ 較", sentence: "買東西前，我們可以先＿＿不同店舖的價錢。" },
-    { char: "校", radical: "交", soundGroup: "gaau3/haau6", ttsChar: "效", word: "學校", p3Prompt: "校", p3Partner: "學", p3Template: "＿ 校", sentence: "我們每天早上八時回到＿＿上課。" },
-    { char: "咬", radical: "交", soundGroup: "ngaau5", ttsChar: "咬", word: "咬住", p3Prompt: "咬", p3Partner: "住", p3Template: "咬 ＿", sentence: "小狗用嘴巴緊緊＿＿玩具球。" },
-    { char: "效", radical: "交", soundGroup: "haau6", ttsChar: "效", word: "效果", p3Prompt: "效", p3Partner: "果", p3Template: "效 ＿", sentence: "吃了醫生開的感冒藥後，治療＿＿很好。" },
-    { char: "郊", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "郊外", p3Prompt: "郊", p3Partner: "外", p3Template: "郊 ＿", sentence: "放假時，我們一家人去＿＿呼吸新鮮空氣。" },
-    { char: "狡", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "狡猾", p3Prompt: "狡", p3Partner: "猾", p3Template: "狡 ＿", sentence: "故事裡的狐狸非常＿＿，常常欺騙小動物。" },
-    { char: "蛟", radical: "交", soundGroup: "gaau1", ttsChar: "交", word: "蛟龍", p3Prompt: "蛟", p3Partner: "龍", p3Template: "蛟 ＿", sentence: "傳說中的＿＿能夠在水裡呼風喚雨。" },
-    { char: "絞", radical: "交", soundGroup: "gaau2", ttsChar: "搞", word: "絞痛", p3Prompt: "絞", p3Partner: "痛", p3Template: "絞 ＿", sentence: "他吃了不乾淨的食物，肚子一陣陣＿＿。" },
+    { char: "皎", radical: "交", soundGroup: "gaau2", word: "皎潔", p3Prompt: "皎", p3Partner: "潔", p3Template: "皎 ＿", sentence: "中秋節的晚上，天空掛着一輪＿＿的明月。" },
+    { char: "跤", radical: "交", soundGroup: "gaau1", word: "摔跤", p3Prompt: "跤", p3Partner: "摔", p3Template: "＿ 跤", sentence: "地面很濕滑，弟弟不小心＿＿了。" },
+    { char: "較", radical: "交", soundGroup: "gaau3", word: "比較", p3Prompt: "較", p3Partner: "比", p3Template: "＿ 較", sentence: "買東西前，我們可以先＿＿不同店舖的價錢。" },
+    { char: "校", radical: "交", soundGroup: "gaau3/haau6", word: "學校", p3Prompt: "校", p3Partner: "學", p3Template: "＿ 校", sentence: "我們每天早上八時回到＿＿上課。" },
+    { char: "咬", radical: "交", soundGroup: "ngaau5", word: "咬住", p3Prompt: "咬", p3Partner: "住", p3Template: "咬 ＿", sentence: "小狗用嘴巴緊緊＿＿玩具球。" },
+    { char: "效", radical: "交", soundGroup: "haau6", word: "效果", p3Prompt: "效", p3Partner: "果", p3Template: "效 ＿", sentence: "吃了醫生開的感冒藥後，治療＿＿很好。" },
+    { char: "郊", radical: "交", soundGroup: "gaau1", word: "郊外", p3Prompt: "郊", p3Partner: "外", p3Template: "郊 ＿", sentence: "放假時，我們一家人去＿＿呼吸新鮮空氣。" },
+    { char: "狡", radical: "交", soundGroup: "gaau2", word: "狡猾", p3Prompt: "狡", p3Partner: "猾", p3Template: "狡 ＿", sentence: "故事裡的狐狸非常＿＿，常常欺騙小動物。" },
+    { char: "蛟", radical: "交", soundGroup: "gaau1", word: "蛟龍", p3Prompt: "蛟", p3Partner: "龍", p3Template: "蛟 ＿", sentence: "傳說中的＿＿能夠在水裡呼風喚雨。" },
+    { char: "絞", radical: "交", soundGroup: "gaau2", word: "絞痛", p3Prompt: "絞", p3Partner: "痛", p3Template: "絞 ＿", sentence: "他吃了不乾淨的食物，肚子一陣陣＿＿。" },
 
     // 4. 付 家族
-    { char: "咐", radical: "付", soundGroup: "fu3", ttsChar: "富", word: "吩咐", p3Prompt: "咐", p3Partner: "吩", p3Template: "＿ 咐", sentence: "我按照老師的＿＿，把作業交給班長。" },
-    { char: "附", radical: "付", soundGroup: "fu6", ttsChar: "附", word: "附近", p3Prompt: "附", p3Partner: "近", p3Template: "附 ＿", sentence: "我家＿＿有一間大型超級市場。" },
-    { char: "符", radical: "付", soundGroup: "fu4", ttsChar: "扶", word: "符合", p3Prompt: "符", p3Partner: "合", p3Template: "符 ＿", sentence: "他的身高＿＿參加籃球隊的要求。" },
-    { char: "府", radical: "付", soundGroup: "fu2", ttsChar: "苦", word: "政府", p3Prompt: "府", p3Partner: "政", p3Template: "＿ 府", sentence: "＿＿在社區興建了很多體育館和公園。" },
+    { char: "咐", radical: "付", soundGroup: "fu3", word: "吩咐", p3Prompt: "咐", p3Partner: "吩", p3Template: "＿ 咐", sentence: "我按照老師的＿＿，把作業交給班長。" },
+    { char: "附", radical: "付", soundGroup: "fu6", word: "附近", p3Prompt: "附", p3Partner: "近", p3Template: "附 ＿", sentence: "我家＿＿有一間大型超級市場。" },
+    { char: "符", radical: "付", soundGroup: "fu4", word: "符合", p3Prompt: "符", p3Partner: "合", p3Template: "符 ＿", sentence: "他的身高＿＿參加籃球隊的要求。" },
+    { char: "府", radical: "付", soundGroup: "fu2", word: "政府", p3Prompt: "府", p3Partner: "政", p3Template: "＿ 府", sentence: "＿＿在社區興建了很多體育館和公園。" },
 
     // 5. 舍 家族
-    { char: "舒", radical: "舍", soundGroup: "syu1", ttsChar: "書", word: "舒服", p3Prompt: "舒", p3Partner: "服", p3Template: "舒 ＿", sentence: "這張沙發軟綿綿的，坐上去覺得很＿＿。" },
-    { char: "捨", radical: "舍", soundGroup: "se2", ttsChar: "寫", word: "不捨", p3Prompt: "捨", p3Partner: "不", p3Template: "＿ 捨", sentence: "畢業禮結束時，同學們都依依＿＿地道別。" },
+    { char: "舒", radical: "舍", soundGroup: "syu1", word: "舒服", p3Prompt: "舒", p3Partner: "服", p3Template: "舒 ＿", sentence: "這張沙發軟綿綿的，坐上去覺得很＿＿。" },
+    { char: "捨", radical: "舍", soundGroup: "se2", word: "不捨", p3Prompt: "捨", p3Partner: "不", p3Template: "＿ 捨", sentence: "畢業禮結束時，同學們都依依＿＿地道別。" },
 
     // 6. 丁 家族
-    { char: "盯", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "盯着", p3Prompt: "盯", p3Partner: "着", p3Template: "盯 ＿", sentence: "小貓目不轉睛地＿＿魚缸裡的金魚。" },
-    { char: "打", radical: "丁", soundGroup: "daa1/daa2", ttsChar: "打", word: "打開", p3Prompt: "打", p3Partner: "開", p3Template: "打 ＿", sentence: "課室裡很悶熱，請幫我＿＿窗戶。" },
-    { char: "叮", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "叮囑", p3Prompt: "叮", p3Partner: "囑", p3Template: "叮 ＿", sentence: "出門前，媽媽再三＿＿我要帶雨傘。" },
-    { char: "訂", radical: "丁", soundGroup: "ding6", ttsChar: "定", word: "訂購", p3Prompt: "訂", p3Partner: "購", p3Template: "訂 ＿", sentence: "爸爸在網上＿＿了一部新的吸塵機。" },
-    { char: "頂", radical: "丁", soundGroup: "ding2", ttsChar: "頂", word: "山頂", p3Prompt: "頂", p3Partner: "山", p3Template: "＿ 頂", sentence: "我們努力行了兩個小時，終於到達＿＿了。" },
-    { char: "亭", radical: "丁", soundGroup: "ting4", ttsChar: "停", word: "涼亭", p3Prompt: "亭", p3Partner: "涼", p3Template: "＿ 亭", sentence: "下雨了，行人紛紛跑進公園的＿＿避雨。" },
-    { char: "釘", radical: "丁", soundGroup: "deng1", ttsChar: "釘", word: "鐵釘", p3Prompt: "釘", p3Partner: "鐵", p3Template: "＿ 釘", sentence: "工人用錘子把＿＿打進木板裡。" },
-    { char: "汀", radical: "丁", soundGroup: "ding1", ttsChar: "叮", word: "汀九橋", ttsWord: "叮九橋", p3Prompt: "汀", p3Partner: "九橋", p3Template: "汀 ＿＿", sentence: "巴士駛過宏偉的＿＿＿，橋下的海景很美。" }
+    { char: "盯", radical: "丁", soundGroup: "ding1", word: "盯着", p3Prompt: "盯", p3Partner: "着", p3Template: "盯 ＿", sentence: "小貓目不轉睛地＿＿魚缸裡的金魚。" },
+    { char: "打", radical: "丁", soundGroup: "daa1/daa2", word: "打開", p3Prompt: "打", p3Partner: "開", p3Template: "打 ＿", sentence: "課室裡很悶熱，請幫我＿＿窗戶。" },
+    { char: "叮", radical: "丁", soundGroup: "ding1", word: "叮囑", p3Prompt: "叮", p3Partner: "囑", p3Template: "叮 ＿", sentence: "出門前，媽媽再三＿＿我要帶雨傘。" },
+    { char: "訂", radical: "丁", soundGroup: "ding6", word: "訂購", p3Prompt: "訂", p3Partner: "購", p3Template: "訂 ＿", sentence: "爸爸在網上＿＿了一部新的吸塵機。" },
+    { char: "頂", radical: "丁", soundGroup: "ding2", word: "山頂", p3Prompt: "頂", p3Partner: "山", p3Template: "＿ 頂", sentence: "我們努力行了兩個小時，終於到達＿＿了。" },
+    { char: "亭", radical: "丁", soundGroup: "ting4", word: "涼亭", p3Prompt: "亭", p3Partner: "涼", p3Template: "＿ 亭", sentence: "下雨了，行人紛紛跑進公園的＿＿避雨。" },
+    { char: "釘", radical: "丁", soundGroup: "deng1", word: "鐵釘", p3Prompt: "釘", p3Partner: "鐵", p3Template: "＿ 釘", sentence: "工人用錘子把＿＿打進木板裡。" },
+    { char: "汀", radical: "丁", soundGroup: "ding1", word: "汀九橋", p3Prompt: "汀", p3Partner: "九橋", p3Template: "汀 ＿＿", sentence: "巴士駛過宏偉的＿＿＿，橋下的海景很美。" }
   ];
-
-  // 輔助函數：取得校正後的單字或詞語 TTS 發音文本
-  function getCharTTS(item) {
-    return item.ttsChar || item.char;
-  }
-
-  function getWordTTS(item) {
-    return item.ttsWord || item.word;
-  }
-
-  // 根據粵拼代碼返回準確的廣東話 TTS 單字（供第二關播放目標音）
-  const SOUND_CODE_TO_TTS = {
-    "kwaa1": "誇",
-    "laan4": "蘭",
-    "laan6": "爛",
-    "gaau1": "交",
-    "gaau2": "搞",
-    "gaau3": "教",
-    "haau6": "效",
-    "ngaau5": "咬",
-    "fu2": "苦",
-    "fu3": "富",
-    "fu4": "扶",
-    "fu6": "附",
-    "se2": "寫",
-    "syu1": "書",
-    "ding1": "叮",
-    "ding2": "頂",
-    "ding6": "定",
-    "ting4": "停",
-    "deng1": "釘",
-    "daa1": "打一打嘅打",
-    "daa2": "打"
-  };
 
   // 解析 soundGroup（支援像 "gaau3/haau6" 或 "daa1/daa2" 的多音字）
   function parseSoundCodes(soundGroupStr) {
@@ -989,7 +940,7 @@
   }
 
   // ============================================================================
-  // 2. 復古街機音效合成器 (Web Audio API) & 廣東話語音朗讀 (zh-HK)
+  // 2. 復古街機音效合成器 (Web Audio API，僅限答對/答錯/過關音效，不含語音合成)
   // ============================================================================
   let audioCtx = null;
 
@@ -1055,20 +1006,6 @@
     }
   }
 
-  function speakCantonese(text, rate = 0.85) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'zh-HK';
-    utter.rate = rate;
-
-    const voices = window.speechSynthesis.getVoices();
-    const hkVoice = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-hk') || v.lang.toLowerCase().includes('yue')));
-    if (hkVoice) utter.voice = hkVoice;
-
-    window.speechSynthesis.speak(utter);
-  }
-
   // 工具函數：隨機洗牌
   function shuffleArray(arr) {
     const copy = [...arr];
@@ -1080,7 +1017,7 @@
   }
 
   // ============================================================================
-  // 3. 首頁初始化與畫面切換（已移除首頁聲旁讀音按鈕）
+  // 3. 首頁初始化與畫面切換
   // ============================================================================
   let currentActivePhase = 1;
 
@@ -1132,7 +1069,7 @@
     playArcadeSound('fanfare');
     document.getElementById('summary-phase-name').textContent = phaseTitle;
     document.getElementById('summary-score-text').textContent = `${score} / ${total}`;
-    let msg = "繼續努力！多聽讀音、多認聲旁，一定會越來越進步！";
+    let msg = "繼續努力！多認聲旁部件，一定會越來越進步！";
     if (score >= 9) msg = "太厲害了！你是聲旁街機大師！🌟";
     else if (score >= 7) msg = "表現很好！已經掌握了大部分聲旁家族字！👍";
     document.getElementById('summary-encouragement').textContent = msg;
@@ -1232,15 +1169,9 @@
     clearCanvas();
   }
 
-  function playCurrentP1Audio() {
-    const q = p1Questions[p1Index];
-    speakCantonese(`${getCharTTS(q)}，${getWordTTS(q)}`);
-  }
-
   function toggleP1Hint() {
     const q = p1Questions[p1Index];
     const hintBox = document.getElementById('p1-hint-box');
-    // 僅顯示聲旁文字答案，不播放聲旁讀音
     hintBox.innerHTML = `✨ 「<strong>${q.char}</strong>」字的聲旁是「<strong style="color:#00f5d4; font-size:1.5rem;">${q.radical}</strong>」（配詞：${q.word}）`;
   }
 
@@ -1260,13 +1191,13 @@
   }
 
   // ============================================================================
-  // 5. 第二關：聽音辨字 (Option A 多選同音字，支援一字多音及精準 TTS 替代發音)
+  // 5. 第二關：聽音辨字 (由老師真人讀出目標字音，附可隱藏的教師朗讀提示)
   // ============================================================================
   let p2Questions = [];
   let p2Index = 0;
   let p2Score = 0;
   let p2CurrentChoices = [];
-  let p2TargetActiveSound = ""; // 單一題目的目標粵拼代碼（例如校抽中 gaau3 或 haau6）
+  let p2TargetActiveSound = "";
   let p2SelectedIndices = new Set();
   let p2Locked = false;
 
@@ -1282,18 +1213,22 @@
     p2SelectedIndices.clear();
     const target = p2Questions[p2Index];
 
-    // 若目標字有多個讀音（如 校 gaau3/haau6），在詞語「學校」中主要為最後一個或隨機抽選其中一個讀音測試
     const targetCodes = parseSoundCodes(target.soundGroup);
     p2TargetActiveSound = targetCodes[targetCodes.length - 1];
 
     document.getElementById('p2-progress').textContent = `進度：${p2Index + 1} / ${QUESTIONS_PER_PHASE}`;
     document.getElementById('p2-score').textContent = `得分：${p2Score}`;
-    document.getElementById('p2-feedback').textContent = "請選擇所有符合這個讀音的字，然後按「✅ 確定提交」。";
+    document.getElementById('p2-feedback').textContent = "請聽老師讀音，選擇所有符合這個讀音的字，然後按「✅ 確定提交」。";
     document.getElementById('p2-feedback').style.color = "var(--text-muted)";
     document.getElementById('p2-submit-btn').style.display = "inline-flex";
     document.getElementById('p2-next-btn').style.display = "none";
 
-    // 組合 4 個選項：1 目標字 + 2 同聲旁家族字（若該家族不足 3 字則由其他家族補齊） + 1 其他聲旁家族字
+    // 更新教師朗讀提示文字（預設隱藏，點擊按鈕即可查看）
+    const cueEl = document.getElementById('p2-teacher-cue-text');
+    cueEl.style.display = "none";
+    cueEl.textContent = `請老師讀出：「${target.char}」（例詞：${target.word}）的單字讀音`;
+
+    // 組合 4 個選項：1 目標字 + 2 同聲旁家族字 + 1 其他聲旁家族字
     const sameFamilyPool = shuffleArray(WORD_BANK.filter(w => w.radical === target.radical && w.char !== target.char));
     const sameFamilyPicks = sameFamilyPool.slice(0, 2);
 
@@ -1305,7 +1240,15 @@
     p2CurrentChoices = shuffleArray([target, ...sameFamilyPicks, ...diffFamilyPicks]);
 
     renderPhase2Choices();
-    setTimeout(() => playPhase2TargetAudio(), 250);
+  }
+
+  function togglePhase2TeacherCue() {
+    const cueEl = document.getElementById('p2-teacher-cue-text');
+    if (cueEl.style.display === "none") {
+      cueEl.style.display = "inline";
+    } else {
+      cueEl.style.display = "none";
+    }
   }
 
   function renderPhase2Choices() {
@@ -1329,12 +1272,6 @@
       p2SelectedIndices.add(idx);
     }
     renderPhase2Choices();
-  }
-
-  function playPhase2TargetAudio() {
-    const target = p2Questions[p2Index];
-    const ttsText = SOUND_CODE_TO_TTS[p2TargetActiveSound] || getCharTTS(target);
-    speakCantonese(ttsText);
   }
 
   function submitPhase2() {
@@ -1458,11 +1395,6 @@
     });
   }
 
-  function playPhase3WordAudio() {
-    const target = p3Questions[p3Index];
-    speakCantonese(getWordTTS(target));
-  }
-
   function selectPhase3Choice(clickedEl, choiceObj, target, allChoices) {
     if (p3Locked) return;
     p3Locked = true;
@@ -1487,7 +1419,6 @@
     }
 
     document.getElementById('p3-word-template').innerHTML = `<span class="highlight-target">${target.word}</span>`;
-    speakCantonese(getWordTTS(target));
     document.getElementById('p3-next-btn').style.display = "inline-flex";
   }
 
@@ -1532,7 +1463,7 @@
     document.getElementById('p4-feedback').style.color = "var(--text-muted)";
     document.getElementById('p4-next-btn').style.display = "none";
 
-    // 4 個選項：2 個同家族干擾詞（若該家族詞數不足則由異家族補齊）、1 個異家族干擾詞、1 個正確詞語
+    // 4 個選項：2 個同家族干擾詞、1 個異家族干擾詞、1 個正確詞語
     const sameFamilyWords = shuffleArray(validBank.filter(w => w.radical === target.radical && w.char !== target.char)).slice(0, 2);
     const usedWords = new Set([target.word, ...sameFamilyWords.map(w => w.word)]);
     const diffFamilyWords = shuffleArray(validBank.filter(w => w.radical !== target.radical && !usedWords.has(w.word))).slice(0, 4 - (1 + sameFamilyWords.length));
@@ -1555,12 +1486,6 @@
     });
   }
 
-  function playPhase4SentenceAudio() {
-    const target = p4Questions[p4Index];
-    const spokenSentence = target.sentence.replace(/＿+/g, getWordTTS(target));
-    speakCantonese(spokenSentence);
-  }
-
   function selectPhase4Choice(clickedEl, choiceObj, target, allChoices) {
     if (p4Locked) return;
     p4Locked = true;
@@ -1575,7 +1500,6 @@
 
     const fb = document.getElementById('p4-feedback');
     const fullSentence = target.sentence.replace(/＿+/g, target.word);
-    const spokenSentence = target.sentence.replace(/＿+/g, getWordTTS(target));
 
     if (choiceObj.isCorrect) {
       p4Score++;
@@ -1590,7 +1514,6 @@
       fb.style.color = "var(--neon-yellow)";
     }
 
-    speakCantonese(spokenSentence);
     document.getElementById('p4-next-btn').style.display = "inline-flex";
   }
 
@@ -1607,9 +1530,6 @@
   window.addEventListener('DOMContentLoaded', () => {
     initHomePage();
     setupCanvasEvents();
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-    }
   });
 </script>
 
