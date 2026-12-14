@@ -645,7 +645,7 @@
       </button>
       <button class="arcade-btn btn-green phase-launch-btn" onclick="startPhase(2)">
         <span>👂 第二關：聽音辨字</span>
-        <span class="sub">聽老師讀音，選出所有同音的字</span>
+        <span class="sub">聽讀音，選出所有同音的字</span>
       </button>
       <button class="arcade-btn btn-orange phase-launch-btn" onclick="startPhase(3)">
         <span>🧩 第三關：配詞挑戰</span>
@@ -720,13 +720,13 @@
     </div>
 
     <div class="instruction-banner">
-      <h2>請仔細聽老師朗讀目標字音，選出下面所有符合這個讀音的字！（可能有多於 1 個）</h2>
+      <h2>請仔細聽朗讀目標字音，選出下面所有符合這個讀音的字！（可能有多於 1 個）</h2>
     </div>
 
     <div class="prompt-stage">
       <div class="teacher-cue-badge">
         <button class="arcade-btn" onclick="togglePhase2TeacherCue()">👩‍🏫 顯示/隱藏朗讀提示</button>
-        <span id="p2-teacher-cue-text" style="display:none; color:var(--neon-cyan);">請老師朗讀：「誇張」的讀音</span>
+        <span id="p2-teacher-cue-text" style="display:none; color:var(--neon-cyan);">請朗讀：「誇張」的讀音</span>
       </div>
       <div style="color: var(--neon-yellow); font-size: 1.05rem; font-weight: 700;">
         💡 點擊下方字卡可選取或取消選取，選好全部同音字後按右下角「✅ 確定提交」！
@@ -863,7 +863,7 @@
   }
 
   // ============================================================================
-  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句（無電腦語音朗讀，由老師真人讀出）
+  // 1. 遊戲資料庫：6 大聲旁家族 & 33 個目標字詞與例句（無電腦語音朗讀，由真人讀出）
   // ============================================================================
   const RADICAL_FAMILIES = [
     { radical: "夸", examples: "誇、跨、垮" },
@@ -1191,7 +1191,7 @@
   }
 
   // ============================================================================
-  // 5. 第二關：聽音辨字 (由老師真人讀出目標字音，附可隱藏的教師朗讀提示)
+  // 5. 第二關：聽音辨字 (由真人讀出目標字音，附可隱藏的教師朗讀提示)
   // ============================================================================
   let p2Questions = [];
   let p2Index = 0;
@@ -1218,7 +1218,7 @@
 
     document.getElementById('p2-progress').textContent = `進度：${p2Index + 1} / ${QUESTIONS_PER_PHASE}`;
     document.getElementById('p2-score').textContent = `得分：${p2Score}`;
-    document.getElementById('p2-feedback').textContent = "請聽老師讀音，選擇所有符合這個讀音的字，然後按「✅ 確定提交」。";
+    document.getElementById('p2-feedback').textContent = "請聽讀音，選擇所有符合這個讀音的字，然後按「✅ 確定提交」。";
     document.getElementById('p2-feedback').style.color = "var(--text-muted)";
     document.getElementById('p2-submit-btn').style.display = "inline-flex";
     document.getElementById('p2-next-btn').style.display = "none";
@@ -1226,7 +1226,7 @@
     // 更新教師朗讀提示文字（預設隱藏，點擊按鈕即可查看）
     const cueEl = document.getElementById('p2-teacher-cue-text');
     cueEl.style.display = "none";
-    cueEl.textContent = `請老師讀出：「${target.char}」（例詞：${target.word}）的單字讀音`;
+    cueEl.textContent = `請讀出：「${target.char}」（例詞：${target.word}）的單字讀音`;
 
     // 組合 4 個選項：1 目標字 + 2 同聲旁家族字 + 1 其他聲旁家族字
     const sameFamilyPool = shuffleArray(WORD_BANK.filter(w => w.radical === target.radical && w.char !== target.char));
